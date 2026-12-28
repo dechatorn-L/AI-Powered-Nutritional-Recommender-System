@@ -9,7 +9,7 @@ import pandas as pd
 from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import StandardScaler
 
-from ..preprocessing.data_processor import NUMERICAL_FEATURES, NAME_MAP
+from ..preprocessing.data_processor import NUMERICAL_FEATURES, NAME_MAP, similarity_features
 
 
 class KNNRecommender:
@@ -32,7 +32,7 @@ class KNNRecommender:
             self.features = [f for f in NUMERICAL_FEATURES if f in self.df.columns]
 
         self.scaler = StandardScaler()
-        self.scaled_features = self.scaler.fit_transform(self.df[self.features])
+        self.scaled_features = self.scaler.fit_transform(similarity_features(self.df, self.features))
 
         self.knn_model = NearestNeighbors(
             n_neighbors=min(25, len(self.df)),
@@ -50,7 +50,7 @@ class KNNRecommender:
             return None
 
         clean_query = query.strip().lower()
-        exact_matches = self.df[self.df['Dish Name'].str.lower() == clean_query]
+        exact_matches = self.df[self.df['Dish Name'].str.strip().str.lower() == clean_query]
         if not exact_matches.empty:
             return exact_matches.index[0]
 
@@ -110,7 +110,7 @@ class KNNRecommender:
             raise ValueError("Recommender model has not been fitted.")
 
         # Construct base vector with population mean
-        base_vector = self.df[self.features].mean().values.copy()
+        base_vector = similarity_features(self.df, self.features).mean().values.copy()
         col_map = {col: i for i, col in enumerate(self.features)}
 
         # Update base vector with user targets
@@ -124,7 +124,7 @@ class KNNRecommender:
                 mapped_target[target_col] = float(val)
 
         input_df = pd.DataFrame([base_vector], columns=self.features)
-        input_vector = self.scaler.transform(input_df)
+        input_vector = self.scaler.transform(similarity_features(input_df, self.features))
 
         k_retrieve = min(top_k, len(self.df))
         distances, indices = self.knn_model.kneighbors(input_vector, n_neighbors=k_retrieve)

@@ -10,14 +10,16 @@ from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-from ..preprocessing.data_processor import NUMERICAL_FEATURES
+from ..preprocessing.data_processor import NUMERICAL_FEATURES, similarity_features
 
 CLUSTER_COLOR_MAP: Dict[str, str] = {
     "🍭 Sweet/Dessert": "#ec4899",
     "🧀 Rich/High Fat": "#f59e0b",
     "💪 High Protein": "#10b981",
     "🥗 Light/Snack": "#06b6d4",
-    "🍛 Balanced Meal": "#8b5cf6"
+    "🍛 Balanced Meal": "#8b5cf6",
+    "🌶️ Spice/Pickle": "#dc2626",
+    "🧂 Savoury/Salty": "#64748b"
 }
 
 
@@ -41,14 +43,15 @@ class NutritionClusterer:
         feat_cols = features if features else [f for f in NUMERICAL_FEATURES if f in self.df.columns]
 
         self.scaler = StandardScaler()
-        X_scaled = self.scaler.fit_transform(self.df[feat_cols])
+        X_scaled = self.scaler.fit_transform(similarity_features(self.df, feat_cols))
 
         # K-Means Clustering
         self.kmeans = KMeans(n_clusters=self.n_clusters, random_state=self.random_state, n_init=10)
         self.df['Cluster'] = self.kmeans.fit_predict(X_scaled)
 
         # Profile Naming
-        cluster_means = self.df.groupby('Cluster')[feat_cols].mean()
+        # Sodium is averaged after capping, so a few extreme source values cannot name a group.
+        cluster_means = similarity_features(self.df, feat_cols).groupby(self.df['Cluster']).mean()
         self.cluster_names = {}
         for i, row in cluster_means.iterrows():
             if row.get('Free Sugar (g)', 0) > 15.0:
@@ -57,6 +60,10 @@ class NutritionClusterer:
                 name = "🧀 Rich/High Fat"
             elif row.get('Protein (g)', 0) > 15.0:
                 name = "💪 High Protein"
+            elif row.get('Fibre (g)', 0) > 10.0:
+                name = "🌶️ Spice/Pickle"
+            elif row.get('Sodium (mg)', 0) > 300.0:
+                name = "🧂 Savoury/Salty"
             elif row.get('Calories (kcal)', 0) < 150.0:
                 name = "🥗 Light/Snack"
             else:

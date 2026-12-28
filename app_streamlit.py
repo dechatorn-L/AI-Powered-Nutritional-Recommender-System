@@ -11,12 +11,12 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-# Ensure src is in python path
-SRC_DIR = Path(__file__).resolve().parent / "src"
-if str(SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(SRC_DIR))
+# Ensure the project root is importable, wherever Streamlit is started from
+ROOT_DIR = Path(__file__).resolve().parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
-from engine import get_engine
+from src.engine import get_engine
 
 st.set_page_config(
     page_title="Nutrition AI · ระบบแนะนำอาหารและวิเคราะห์โภชนาการอัจฉริยะ",
