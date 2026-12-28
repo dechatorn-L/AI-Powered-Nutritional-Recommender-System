@@ -1,55 +1,30 @@
 # NutriSavor
 
+**English** | [ภาษาไทย](README.th.md)
+
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-f7931e?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-45184b)](LICENSE)
 
-NutriSavor compares 1,014 Indian dishes by their nutrients. Choose a dish to find others with similar values, or set nutrient targets and see which dishes come closest. Every dish has an A, B or C grade, and the interface shows which nutrient decided it.
+NutriSavor compares 1,014 Indian dishes by their nutrients. Pick a dish you like to find others with similar values, or set nutrient targets and see which dishes come closest. Every dish has a grade of A, B or C, and you can see which nutrient decided it.
 
-It includes a web interface in Thai and English, a JSON API, a Streamlit dashboard and a Python interface, all using the same engine.
+You can use it from a web app in Thai or English, a Streamlit dashboard, Python, or a JSON API.
 
 ![Dishes similar to Butter chicken, with its grade explained on the left](assets/screenshots/similar.jpg)
 
-**ภาษาไทย:** NutriSavor เทียบสารอาหาร 11 ชนิดของอาหารอินเดีย 1,014 เมนู ใช้หาเมนูที่ใกล้เคียงกับจานที่ชอบหรือใกล้เป้าหมายสารอาหารที่ตั้งไว้ และบอกเหตุผลของเกรด A, B, C ทุกเมนู ติดตั้งแล้วรัน `python server.py --host 127.0.0.1` จากนั้นเปิด <http://localhost:8000> หน้าเว็บเริ่มต้นเป็นภาษาไทย
-
-## Contents
-
-- [Features](#features)
-- [Quick start](#quick-start)
-- [How it works](#how-it-works)
-- [Data](#data)
-- [Evaluation](#evaluation)
-- [Limitations](#limitations)
-- [Python usage](#python-usage)
-- [REST API](#rest-api)
-- [Project structure](#project-structure)
-- [References](#references)
-- [License and author](#license-and-author)
-
 ## Features
 
-| Task | What it does | Method |
-|---|---|---|
-| Similar dishes | Finds the dishes closest to one you choose and shows the difference in each nutrient | K-nearest neighbours on 11 standardised nutrients |
-| Nutrient targets | Finds the dishes closest to the values you set | The same distance, measured from your targets |
-| Grade check | Estimates a grade from the nutrients you enter | Random forest |
-| All dishes | Searches, filters and sorts the full catalogue | |
-| About | Shows a map of all dishes, five nutrient groups and the model evaluation | K-means and PCA |
+- **Similar dishes:** find the dishes closest to one you pick, and see how far each nutrient differs.
+- **Targets:** set the nutrients you want and see which dishes come closest.
+- **Grade:** enter the nutrients of any food and let the model estimate its grade.
+- **All dishes:** search, filter and sort the full list of 1,014.
+- **About:** explore the food map, its five groups and the model's test results.
 
-The web interface works on phones and desktops and has light and dark themes.
+The web app works on phones and desktops, with light and dark themes.
 
-<details>
-<summary>More screenshots</summary>
-
-Nutrient targets:
-
-![Nutrient targets with presets and sliders, and the closest dishes](assets/screenshots/targets.jpg)
-
-Food map:
-
-![Map of all dishes with one nutrient group highlighted](assets/screenshots/about.jpg)
-
-</details>
+| Targets | Food map |
+|---|---|
+| ![Nutrient targets with presets and sliders, and the closest dishes](assets/screenshots/targets.jpg) | ![Map of all dishes with one nutrient group highlighted](assets/screenshots/about.jpg) |
 
 ## Quick start
 
@@ -62,16 +37,16 @@ pip install -r requirements.txt
 python server.py --host 127.0.0.1 --port 8000
 ```
 
-Open <http://localhost:8000>. The models are trained in memory on the first request, so there are no model files to download.
+Open <http://localhost:8000>. The first page takes a moment because the models are trained in memory each time the server starts. There are no model files to download.
 
-> [!NOTE]
-> Without `--host 127.0.0.1`, the server listens on every network interface. It has no authentication and allows requests from any origin, so use it for local work and demonstrations, not on the public internet.
+> [!IMPORTANT]
+> Without `--host 127.0.0.1`, the server listens on every network interface. It has no login and accepts requests from any website, so keep it to your own machine or a demo and off the public internet.
 
 | Command | Purpose |
 |---|---|
-| `python server.py` | Web interface and REST API |
+| `python server.py` | Web app and REST API |
 | `streamlit run app_streamlit.py` | Streamlit dashboard |
-| `python engine.py` | Quick check in the terminal: loads the data and prints dishes similar to Butter Chicken |
+| `python engine.py` | Quick try in the terminal: prints dishes similar to Butter Chicken |
 
 ## How it works
 
@@ -82,13 +57,13 @@ Open <http://localhost:8000>. The models are trained in memory on the first requ
 
 ### Similarity
 
-Each dish is a vector of 11 nutrients: energy, carbohydrates, protein, fat, free sugar, fibre, sodium, calcium, iron, vitamin C and folate. Each nutrient is standardised so that its unit does not affect its weight. Similarity comes from the Euclidean distance $d$ between two dishes:
+Dishes are compared on 11 nutrients: energy, carbohydrates, protein, fat, free sugar, fibre, sodium, calcium, iron, vitamin C and folate. Each one is standardised first, so a nutrient measured in milligrams does not outweigh one measured in grams. A K-nearest neighbours search then finds the dishes at the smallest Euclidean distance $d$, which is shown as a percentage:
 
 $$\text{match} = \frac{100}{1 + d}$$
 
-A match of 100% means identical values. The percentage ranks dishes; it is not a probability. For nutrient targets, any nutrient you leave out is set to the dataset average.
+Use the percentage to rank dishes. It is not a probability. If you leave a nutrient out of your targets, the dataset average is used for it.
 
-Sodium above 1,000 mg counts as 1,000 mg when dishes are compared or grouped. [Data](#data) explains why. Displayed values, grades and health scores use the original numbers.
+Sodium above 1,000 mg counts as 1,000 mg when dishes are compared or grouped, because some source values are implausibly high (see [Data](#data)). Displayed values, grades and health scores still use the original numbers.
 
 ### Grades
 
@@ -98,17 +73,17 @@ Sodium above 1,000 mg counts as 1,000 mg when dishes are compared or grouped. [D
 | B (Moderate) | Everything between A and C |
 | C (Limit) | Sugar above 15 g, fat above 20 g **or** sodium above 600 mg |
 
-These limits were chosen for this project. They are not the Singapore Nutri-Grade or the European Nutri-Score, which use different nutrients and thresholds.
+These limits were chosen for this project. Singapore's Nutri-Grade and Europe's Nutri-Score are separate systems with different nutrients and thresholds.
 
-Dishes in the catalogue are graded directly by this rule. The grade check uses a random forest trained on those grades. If you leave out protein, carbohydrates or fibre, it uses the dataset average; if you leave out energy, it estimates it with the Atwater factors:
+Listed dishes are graded directly by this rule. The Grade page uses a random forest trained on those grades. If you leave out protein, carbohydrates or fibre, it assumes the dataset average. If you leave out energy, it works it out with the Atwater factors:
 
 $$\text{energy (kcal)} = 9 \times \text{fat} + 4 \times \text{protein} + 4 \times \text{carbohydrates}$$
 
 ### Health score
 
-The health score follows the Nutrient Rich Foods approach (NRF): the percentages of the daily value for five nutrients to encourage, minus those for three nutrients to limit.
+The health score is adapted from the Nutrient Rich Foods (NRF) index. It adds up the percentage of the daily value for five nutrients to encourage, then subtracts the same for three nutrients to limit.
 
-$$\text{score} = \sum_{i=1}^{5} \frac{100 \, n_i}{DV_i} - \sum_{j=1}^{3} \frac{100 \, l_j}{DV_j}$$
+$$\text{score} = \sum_{i=1}^{5} \frac{100 \times n_i}{DV_i} - \sum_{j=1}^{3} \frac{100 \times l_j}{DV_j}$$
 
 | Encourage | Daily value | Limit | Daily value |
 |---|---|---|---|
@@ -118,11 +93,11 @@ $$\text{score} = \sum_{i=1}^{5} \frac{100 \, n_i}{DV_i} - \sum_{j=1}^{3} \frac{1
 | Calcium | 1,300 mg | | |
 | Iron | 18 mg | | |
 
-This is an adaptation. The published NRF index limits saturated fat rather than total fat, caps each encouraged nutrient at 100% of its daily value, and is calculated per 100 kcal or per serving.
+The published index uses saturated fat instead of total fat, caps each encouraged nutrient at 100% of its daily value, and is calculated per 100 kcal or per serving.
 
 ### Groups
 
-K-means divides the dishes into five groups, which are named from their average nutrients. PCA places the dishes on a two-dimensional map.
+K-means splits the dishes into five groups, named after their average nutrients. PCA gives each dish its place on the 2D map.
 
 | Group | Dishes | Average energy |
 |---|---:|---:|
@@ -134,17 +109,17 @@ K-means divides the dishes into five groups, which are named from their average 
 
 ## Data
 
-`data/processed/Indian_Food_Nutrition_Processed.csv` holds 1,014 dishes with a name and 11 nutrient values each. The file is required to run the project. The copy in the project root is there for the notebooks.
+The data is in `data/processed/Indian_Food_Nutrition_Processed.csv`: 1,014 dishes, each with a name and 11 nutrient values. Of these, 129 are graded A, 459 B and 426 C. The copy in the project root is there for the notebooks.
 
-- **Missing values:** vitamin C and folate are missing for 82 dishes and are filled with the median.
-- **Implausible sodium:** 44 dishes list more than 2,300 mg. Many are soups with 4,000 mg or more, while similar soups have 20 to 400 mg. The correct values cannot be recovered from the file, so they are left unchanged and the interface marks them as possibly wrong.
-- **Not recorded:** the file does not name its original source or say whether values are per 100 g or per serving.
+- **Missing values:** 82 dishes have no vitamin C or folate, so the median is used.
+- **Doubtful sodium:** 44 dishes list more than 2,300 mg. Many are soups listed at 4,000 mg or more, while similar soups have 20 to 400 mg. The file gives no way to work out the right values, so they are left as they are and the web app warns that they may be wrong.
+- **Source and units:** the file does not say where the data came from, or whether values are per 100 g or per serving.
 
-Of the 1,014 dishes, 129 are graded A, 459 B and 426 C.
+If the file cannot be read, the engine logs a warning and uses eight sample dishes. That is enough to look around the web app but not to test the model.
 
 ## Evaluation
 
-The grade model is tested on a stratified 20% hold-out set of 203 dishes.
+The grade model was tested on 203 dishes it had not seen (20% of the data, split in proportion to the grades).
 
 | Grade | Precision | Recall | F1 | Dishes |
 |---|---:|---:|---:|---:|
@@ -153,15 +128,15 @@ The grade model is tested on a stratified 20% hold-out set of 203 dishes.
 | C | 1.000 | 0.977 | 0.988 | 85 |
 | **Overall** | | | **0.976** (macro) | **accuracy 98.0%** |
 
-The model learns grades that were created by the fixed rule above, and it sees the same nutrients the rule uses. The accuracy therefore shows how well the model reproduces the rule, not how well it judges whether food is healthy. There is no labelled data for judging the quality of the similar-dish results.
+The grades it learns come from the fixed rule above, and it sees the same nutrients the rule uses. So 98.0% tells you how well the model copies the rule, not whether a dish is healthy. There is no labelled data to score the similar-dish results against.
 
 ## Limitations
 
 - This is a data science project, not medical or dietary advice.
-- Dishes are compared by nutrients only. Ingredients, allergens, portion size, taste and cooking method play no part.
-- Some source values are wrong, sodium in particular. A dish with an incorrect sodium value also has an incorrect grade and health score.
-- No dish has more than 22 g of protein, so higher protein targets cannot be matched.
-- Dish names are in English, some with a Hindi transliteration. Thai names are not available.
+- Only nutrients are compared. Ingredients, allergens, portion size, taste and cooking method play no part.
+- Some source values are wrong, sodium in particular. A dish with the wrong sodium also gets the wrong grade and health score.
+- No dish has more than 22 g of protein, so a higher target has no close match.
+- Dish names are in English, some with a Hindi transliteration. There are no Thai names yet.
 
 ## Python usage
 
@@ -187,11 +162,11 @@ result = engine.predict_grade(sugar=2.5, fat=4.0, sodium=150.0)
 print(result["grade"], result["confidence"])
 ```
 
-`recommend_dish` ignores upper and lower case. If no name matches exactly, it uses the first name that contains the text. If nothing matches, it returns `"success": False` with an `error` message.
+Upper and lower case make no difference in dish names. Without an exact match, `recommend_dish` takes the first name that contains your text. If there is none, it returns `"success": False` with an `error` message.
 
 ## REST API
 
-The base URL is `http://localhost:8000`. Responses are JSON.
+Start the server and call `http://localhost:8000`. Responses are JSON.
 
 | Method | Endpoint | Returns |
 |---|---|---|
@@ -211,11 +186,11 @@ The base URL is `http://localhost:8000`. Responses are JSON.
 | `/api/dishes` | `q` | | Text contained in the dish name |
 | | `category` | | Exact group name as returned by `/api/clusters` |
 | | `grade` | | `A`, `B` or `C` |
-| | `limit`, `offset` | `50`, `0` | Paging, whole numbers |
+| | `limit`, `offset` | `50`, `0` | Paging, whole numbers of 0 or more |
 | `/api/recommend/dish` | `name` | required | Dish name, matched as in Python |
-| | `k` | `5` | Number of results |
+| | `k` | `5` | Number of results, at least 1 |
 | `/api/recommend/target` | `Calories`, `Protein`, `Carbohydrates`, `Fats`, `Free Sugar`, `Fibre`, `Sodium`, `Calcium`, `Iron`, `Vitamin C`, `Folate` | dataset average | Targets in kcal, g, mg or µg, as in the data |
-| | `k` | `5` | Number of results |
+| | `k` | `5` | Number of results, at least 1 |
 | `/api/grade/predict` | `sugar`, `fat`, `sodium` | `0` | Amounts in g, g and mg |
 | | `protein`, `carb`, `fiber`, `calories` | estimated | Optional |
 
@@ -247,18 +222,24 @@ curl -X POST http://localhost:8000/api/grade/predict \
 }
 ```
 
-A missing `name` returns status 400. A dish that is not found returns status 200 with `"success": false`, so check `success` as well as the status code.
+Errors have the form `{"success": false, "error": "..."}`:
+
+| Status | When |
+|---|---|
+| 400 | `name` is missing, a number is not valid or is negative, `k` is below 1, or the body is not a JSON object |
+| 200 | The dish is not found, so check `success` as well as the status code |
+| 500 | Unexpected server error; details are in the server's terminal |
 
 ## Project structure
 
 ```
-├── server.py                  Starts the web interface and REST API
+├── server.py                  Starts the web app and REST API
 ├── app_streamlit.py           Streamlit dashboard
 ├── engine.py                  Quick check in the terminal
 ├── requirements.txt           Python packages (minimum versions)
 ├── src/
 │   ├── engine.py              NutritionAIEngine: loads data, trains and serves the models
-│   ├── default_data.py        Small set of sample dishes
+│   ├── default_data.py        Eight sample dishes, used if the data file is missing
 │   ├── preprocessing/
 │   │   └── data_processor.py  Missing values, health score, grade rule, sodium cap
 │   ├── modeling/
@@ -268,13 +249,13 @@ A missing `name` returns status 400. A dish that is not found returns status 200
 │   │   └── evaluator.py       Metrics and statistics
 │   └── web/
 │       └── server.py          HTTP server and API routes
-├── web/                       Web interface: HTML, CSS and JavaScript, no build step
+├── web/                       Web app: HTML, CSS and JavaScript, no build step
 ├── data/                      Raw and processed dish data
 ├── data.ipynb                 Exploratory analysis
 ├── model1.ipynb               First model experiments
 ├── assets/                    Diagram and screenshots used in this file
 ├── PRODUCT.md                 Who the product is for and what it must do
-└── DESIGN.md                  How the web interface looks and why
+└── DESIGN.md                  How the web app looks and why
 ```
 
 ## References
