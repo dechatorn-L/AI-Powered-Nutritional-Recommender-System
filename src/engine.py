@@ -4,6 +4,7 @@ Coordinates Data Ingestion, KNN Recommendations, K-Means Clustering,
 2D PCA Projections, and Nutri-Grade AI Classification.
 """
 
+import logging
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 import time
@@ -21,6 +22,8 @@ from .modeling.clusterer import NutritionClusterer
 from .modeling.classifier import NutriGradeClassifier
 from .modeling.evaluator import ModelEvaluator
 from .default_data import DEFAULT_RECIPES_DATA
+
+logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -56,18 +59,19 @@ class NutritionAIEngine:
 
     def _load_and_initialize(self) -> None:
         """
-        Load dataset with self-healing fallback and train all ML models.
+        Load the dataset, or the embedded sample dishes if it cannot be read, and train all ML models.
         """
         try:
-            if self.data_path and self.data_path.exists():
-                self.df = load_and_preprocess_data(self.data_path)
-            else:
-                # Self-healing fallback from embedded curated data
-                raw_df = pd.DataFrame(DEFAULT_RECIPES_DATA)
-                self.df = load_and_preprocess_data_from_df(raw_df)
+            if not self.data_path:
+                raise FileNotFoundError("No dataset file found")
+            self.df = load_and_preprocess_data(self.data_path)
         except Exception as e:
-            raw_df = pd.DataFrame(DEFAULT_RECIPES_DATA)
-            self.df = load_and_preprocess_data_from_df(raw_df)
+            logger.warning(
+                "Could not load the dataset (%s). Using %d sample dishes instead.",
+                e, len(DEFAULT_RECIPES_DATA)
+            )
+            self.data_path = None
+            self.df = load_and_preprocess_data_from_df(pd.DataFrame(DEFAULT_RECIPES_DATA))
 
         # 1. Clusterer & 2D PCA Dimensionality Reduction
         self.clusterer = NutritionClusterer(n_clusters=self.n_clusters, random_state=42)
@@ -207,7 +211,10 @@ class NutritionAIEngine:
     def get_evaluation_metrics(self) -> Dict[str, Any]:
         """
         Get model evaluation report, confusion matrix, and feature importances.
+        Empty when the dataset is too small to hold out a test set.
         """
+        if self.classifier is None or self.classifier.train_test_data is None:
+            return {}
         if self._evaluation_cache is None and self.evaluator is not None:
             self._evaluation_cache = self.evaluator.evaluate_classifier()
         return self._evaluation_cache or {}
@@ -237,7 +244,7 @@ class NutritionAIEngine:
             "dataset_count": total_dishes,
             "clusters_count": self.n_clusters,
             "model_trained": bool(self.classifier and self.classifier.model is not None),
-            "model_accuracy": eval_metrics.get('accuracy', 0.0),
+            "model_accuracy": eval_metrics.get('accuracy'),
             "data_source": str(self.data_path) if self.data_path else "embedded_fallback"
         }
 

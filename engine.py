@@ -20,7 +20,8 @@ if __name__ == "__main__":
     eng = get_engine()
     status = eng.get_system_status()
     print(f"[+] Ready! Loaded {status['dataset_count']} dishes across {status['clusters_count']} clusters.")
-    print(f"[+] Nutri-Grade AI Accuracy: {status['model_accuracy'] * 100:.1f}%\n")
+    accuracy = status['model_accuracy']
+    print(f"[+] Nutri-Grade AI Accuracy: {'not measured' if accuracy is None else f'{accuracy:.1%}'}\n")
 
     # Quick CLI Demo
     test_dish = "Butter Chicken"
