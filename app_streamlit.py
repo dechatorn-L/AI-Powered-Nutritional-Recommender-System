@@ -82,7 +82,8 @@ nav_choice = st.sidebar.radio(
 st.sidebar.markdown("---")
 st.sidebar.markdown(f"**Dataset:** {status['dataset_count']} Dishes")
 st.sidebar.markdown(f"**Clusters:** {status['clusters_count']} Profiles")
-st.sidebar.markdown(f"**AI Accuracy:** {status['model_accuracy'] * 100:.1f}%")
+accuracy = status['model_accuracy']
+st.sidebar.markdown(f"**AI Accuracy:** {'not measured' if accuracy is None else f'{accuracy:.1%}'}")
 st.sidebar.markdown("---")
 st.sidebar.caption("Author: **Dechatorn Laikhain**")
 
@@ -257,6 +258,8 @@ elif nav_choice == "📈 ML Evaluation & Insights":
             sns.barplot(data=imp_df, x="importance", y="feature", palette="viridis", ax=ax_imp)
             ax_imp.set_title("What drives the Nutri-Grade?")
             st.pyplot(fig_imp)
+    else:
+        st.info("The dataset is too small to measure the model.")
 
 
 # ==========================================

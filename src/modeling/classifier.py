@@ -25,6 +25,7 @@ class NutriGradeClassifier:
     def fit(self, df: pd.DataFrame, test_size: float = 0.2) -> "NutriGradeClassifier":
         """
         Train Random Forest model using Stratified Train-Test split.
+        Datasets too small to hold out every grade train on all rows and are not evaluated.
         """
         if 'Grade' not in df.columns:
             raise ValueError("Dataset must contain 'Grade' column for classification.")
@@ -36,13 +37,18 @@ class NutriGradeClassifier:
         X = df[self.features]
         y = df['Grade']
 
-        X_train, X_test, y_train, y_test = train_test_split(
-            X, y,
-            test_size=test_size,
-            random_state=self.random_state,
-            stratify=y
-        )
-        self.train_test_data = (X_train, X_test, y_train, y_test)
+        counts = y.value_counts()
+        if counts.min() >= 2 and len(y) * test_size >= len(counts):
+            X_train, X_test, y_train, y_test = train_test_split(
+                X, y,
+                test_size=test_size,
+                random_state=self.random_state,
+                stratify=y
+            )
+            self.train_test_data = (X_train, X_test, y_train, y_test)
+        else:
+            X_train, y_train = X, y
+            self.train_test_data = None
 
         self.model = RandomForestClassifier(
             n_estimators=self.n_estimators,

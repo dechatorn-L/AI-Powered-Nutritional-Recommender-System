@@ -834,35 +834,14 @@ const mapX = v => ((v - MAP.x[0]) / (MAP.x[1] - MAP.x[0])) * MAP.w;
 const mapY = v => MAP.h - ((v - MAP.y[0]) / (MAP.y[1] - MAP.y[0])) * MAP.h;
 let mapDots = [];
 
-async function renderAbout() {
-  const box = $('aboutBody');
-  if (!box.childElementCount) box.innerHTML = skeleton(6);
-  let groups, ev;
-  try { [groups, ev] = await Promise.all([loadGroups(), once('eval', () => api('/api/evaluation'))]); }
-  catch (err) { console.error(err); box.innerHTML = errorBox(); return; }
-
-  state.about.group ??= groups.clusters[0].id;
-  const inside = p => p.x >= MAP.x[0] && p.x <= MAP.x[1] && p.y >= MAP.y[0] && p.y <= MAP.y[1];
-  mapDots = groups.points.filter(inside);
+// Empty when the dataset is too small to test the model on.
+function evaluationHtml(ev) {
+  if (!ev.confusion_matrix) return '';
   const { labels, matrix } = ev.confusion_matrix;
   const right = matrix.reduce((sum, row, i) => sum + row[i], 0);
   const strongest = ev.feature_importances[0].importance;
   const field = f => NUTRIENTS.find(n => f.toLowerCase().startsWith({ kcal: 'calories', sugar: 'free sugar', carbs: 'carbohydrates' }[n.key] || n.key));
-
-  box.innerHTML = `
-    <section>
-      <h2>${t('mapTitle')}</h2><p>${t('mapLead')}</p>
-      <div class="map-layout">
-        <div class="groups">${groups.clusters.map(c => `<button type="button" data-group="${c.id}">${groupName(c)}
-          <small class="num">${t('groupStat', c.count, fmt(c.avg_nutrients.calories))}</small></button>`).join('')}</div>
-        <div><div class="map" id="map">
-          <svg viewBox="0 0 ${MAP.w} ${MAP.h}" role="img" aria-label="${t('mapAlt')}">
-            <line x1="0" x2="${MAP.w}" y1="${mapY(0)}" y2="${mapY(0)}"/><line y1="0" y2="${MAP.h}" x1="${mapX(0)}" x2="${mapX(0)}"/>
-            <g>${mapDots.map((p, i) => `<circle data-i="${i}" cx="${mapX(p.x).toFixed(1)}" cy="${mapY(p.y).toFixed(1)}" r="4.5"/>`).join('')}</g>
-          </svg><div class="map-tip" hidden></div></div>
-          <p class="fine">${t('mapOut', groups.points.length - mapDots.length)}</p></div>
-      </div>
-    </section>
+  return `
     <div class="two">
       <section>
         <h2>${t('accTitle')}</h2><p>${t('accLead', right, ev.test_sample_count, (ev.accuracy * 100).toFixed(1))}</p>
@@ -876,6 +855,32 @@ async function renderAbout() {
           <span class="prob-bar" aria-hidden="true"><i style="--w:${(f.importance / strongest) * 100}%"></i></span><span class="num">${Math.round(f.importance * 100)}%</span></li>`).join('')}</ul>
       </section>
     </div>`;
+}
+
+async function renderAbout() {
+  const box = $('aboutBody');
+  if (!box.childElementCount) box.innerHTML = skeleton(6);
+  let groups, ev;
+  try { [groups, ev] = await Promise.all([loadGroups(), once('eval', () => api('/api/evaluation'))]); }
+  catch (err) { console.error(err); box.innerHTML = errorBox(); return; }
+
+  state.about.group ??= groups.clusters[0].id;
+  const inside = p => p.x >= MAP.x[0] && p.x <= MAP.x[1] && p.y >= MAP.y[0] && p.y <= MAP.y[1];
+  mapDots = groups.points.filter(inside);
+  box.innerHTML = `
+    <section>
+      <h2>${t('mapTitle')}</h2><p>${t('mapLead')}</p>
+      <div class="map-layout">
+        <div class="groups">${groups.clusters.map(c => `<button type="button" data-group="${c.id}">${groupName(c)}
+          <small class="num">${t('groupStat', c.count, fmt(c.avg_nutrients.calories))}</small></button>`).join('')}</div>
+        <div><div class="map" id="map">
+          <svg viewBox="0 0 ${MAP.w} ${MAP.h}" role="img" aria-label="${t('mapAlt')}">
+            <line x1="0" x2="${MAP.w}" y1="${mapY(0)}" y2="${mapY(0)}"/><line y1="0" y2="${MAP.h}" x1="${mapX(0)}" x2="${mapX(0)}"/>
+            <g>${mapDots.map((p, i) => `<circle data-i="${i}" cx="${mapX(p.x).toFixed(1)}" cy="${mapY(p.y).toFixed(1)}" r="4.5"/>`).join('')}</g>
+          </svg><div class="map-tip" hidden></div></div>
+          <p class="fine">${t('mapOut', groups.points.length - mapDots.length)}</p></div>
+      </div>
+    </section>${evaluationHtml(ev)}`;
   highlightGroup();
 }
 
