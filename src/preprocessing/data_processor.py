@@ -33,6 +33,13 @@ CLASSIFICATION_FEATURES: List[str] = [
     'Sodium (mg)'
 ]
 
+# The source data lists 4,000-14,000 mg of sodium for some dishes, mostly soups, while
+# similar soups have 20-400 mg. The true values cannot be recovered. Left as they are,
+# they stretch the sodium scale so far that ordinary differences stop counting.
+# Similarity and clustering treat anything above this cap as equally salty.
+# Displayed values, NRF scores and grades still use the source numbers.
+SODIUM_SIMILARITY_CAP: float = 1000.0
+
 DV_POSITIVE: Dict[str, float] = {
     'Protein (g)': 50.0,
     'Fibre (g)': 28.0,
@@ -117,6 +124,16 @@ def compute_nrf_score(row_or_df: Union[pd.Series, pd.DataFrame, Dict[str, float]
     negatives = n_sugar + n_fat + n_sodium
 
     return positives - negatives
+
+
+def similarity_features(df: pd.DataFrame, features: List[str]) -> pd.DataFrame:
+    """
+    Feature matrix for distance-based models, with sodium limited to SODIUM_SIMILARITY_CAP.
+    """
+    X = df[features].copy()
+    if 'Sodium (mg)' in X.columns:
+        X['Sodium (mg)'] = X['Sodium (mg)'].clip(upper=SODIUM_SIMILARITY_CAP)
+    return X
 
 
 def assign_nutri_grade(row: Union[pd.Series, Dict[str, float]]) -> str:

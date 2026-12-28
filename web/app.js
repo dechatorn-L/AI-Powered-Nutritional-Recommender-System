@@ -1,1343 +1,1004 @@
-/**
- * NutriSavor AI - Intelligent Culinary Nutrition & Health Analytics
- * Handcrafted Frontend Controller & Data Visualization Layer
- */
+/* NutriSavor front end. Plain JavaScript, no build step.
+   Views are addressed by hash: #similar/<dish>, #target, #grade, #all, #about */
 
-// ==========================================
-// 1. NATURAL BILINGUAL DICTIONARY (TH / EN)
-// ==========================================
-const I18N = {
+// ---------------------------------------------------------------- Text
+
+const TEXT = {
   th: {
-    appSubtitle: "ระบบค้นหาและวิเคราะห์คุณค่าโภชนาการอาหารด้วย AI อัจฉริยะ",
-    tabSearch: "ค้นหาเมนูใกล้เคียง",
-    tabTarget: "จัดเมนูตามเป้าหมาย",
-    tabGrade: "ทดสอบเกรดอาหาร",
-    tabPca: "แผนที่สารอาหาร 2D",
-    tabEval: "สถิติโมเดล AI",
-    tabExplorer: "คลังข้อมูลเมนูอาหาร",
+    title: 'NutriSavor เทียบสารอาหารในแต่ละเมนู',
+    skip: 'ข้ามไปที่เนื้อหา',
+    navSimilar: 'เมนูคล้ายกัน', navTarget: 'ตั้งเป้าหมาย', navGrade: 'เช็กเกรด', navAll: 'เมนูทั้งหมด', navAbout: 'เบื้องหลัง',
+    switchLang: 'English', switchLangLabel: 'Switch to English',
+    toDark: 'เปลี่ยนเป็นโหมดมืด', toLight: 'เปลี่ยนเป็นโหมดสว่าง',
 
-    // Tab 1: Similarity
-    searchContextTag: "ระบบจับคู่คุณค่าโภชนาการ (Nutritional Matcher)",
-    searchHeading: "ค้นหาเมนูอาหารที่ใกล้เคียงและดีต่อสุขภาพ",
-    searchDesc: "เลือกเมนูโปรดของคุณ เพื่อค้นหาเมนูที่มีสัดส่วนสารอาหารใกล้เคียง แคลอรี่เหมาะสม และมีเกรดสุขภาพ Nutri-Grade ที่ช่วยให้คุณคุมอาหารได้อร่อยไม่น่าเบื่อ",
-    topKLabel: "จำนวนผลลัพธ์:",
-    btnSearch: "ค้นหาเมนูใกล้เคียง",
-    quickSuggestions: "เมนูยอดนิยมแนะนำ:",
-    btnBrowseCatalog: "ดูเมนูทั้งหมด (1,014 รายการ)",
-    targetDishBadge: "เมนูอ้างอิงต้นทาง",
-    nrfScore: "ดัชนี NRF 5.3",
-    calories: "พลังงาน",
-    protein: "โปรตีน",
-    carbs: "คาร์บ",
-    fats: "ไขมัน",
-    macroRatioTitle: "สัดส่วนพลังงาน (% Calorie Split)",
-    radarComparisonTitle: "สัดส่วนสารอาหารสำคัญ (% Daily Value)",
-    radarComparisonSub: "เปรียบเทียบวิตามิน แร่ธาตุ และสารอาหารหลักกับเมนูแนะนำอันดับ 1",
-    recsHeading: "เมนูที่มีคุณค่าโภชนาการใกล้เคียงที่สุด",
-    recsSub: "จัดอันดับตามความใกล้เคียงของสารอาหาร 11 มิติและแคลอรี่",
+    similarTitle: 'หาเมนูที่สารอาหารใกล้เคียงกับจานโปรด',
+    searchPh: 'พิมพ์ชื่อเมนู เช่น paneer หรือ ไก่', searchLabel: 'ค้นหาเมนู', searchBtn: 'หาเมนูคล้ายกัน', clear: 'ล้างคำค้นหา',
+    tryLabel: 'ลองดู',
+    noMatch: q => `ไม่พบเมนู “${q}” ชื่อเมนูในระบบเป็นภาษาอังกฤษ ลองคำสั้น ๆ เช่น chicken, dal, rice`,
+    moreMatches: n => `มีอีก ${n} เมนู พิมพ์เพิ่มเพื่อให้แคบลง`,
+    exampleNote: 'นี่คือตัวอย่าง ค้นหาจานของคุณได้จากช่องด้านบน',
+    resultsTitle: 'เมนูที่ใกล้เคียง',
+    resultsSub: 'เทียบจากสารอาหาร 11 ชนิด ตัวเลขเล็กคือส่วนต่างจากจานที่เลือก',
+    weakNote: 'จานนี้ต่างจากเมนูอื่นพอสมควร จึงยังไม่มีเมนูที่ใกล้เคียงมาก',
+    fAll: 'ทั้งหมด', fGrade: 'เกรดดีกว่า', fKcal: 'แคลน้อยกว่า', fProtein: 'โปรตีนมากกว่า', fSodium: 'โซเดียมน้อยกว่า',
+    noFilter: 'ไม่มีเมนูใกล้เคียงที่ตรงกับตัวกรองนี้', noFilterFix: 'ลองดูเมนูใกล้เคียงทั้งหมดแทน', showAll: 'แสดงทั้งหมด',
+    showMore: n => `แสดงอีก ${n} เมนู`,
+    useDish: 'หาเมนูที่คล้ายจานนี้',
+    dish: 'เมนู', thatDish: 'เมนูนี้', match: 'ความคล้าย', matchSr: 'คล้าย',
+    thisDish: 'จานที่เลือก', yourTarget: 'เป้าหมาย', compareNote: 'แท่งแสดง % ของปริมาณที่แนะนำต่อวัน', nutrient: 'สารอาหาร',
 
-    // Tab 2: Target Optimizer
-    targetContextTag: "จัดสูตรอาหารตามเป้าหมาย (Dietary Goal Solver)",
-    targetHeading: "กำหนดเป้าหมายสารอาหารเพื่อหาเมนูที่ตรงใจ",
-    targetDesc: "ปรับเลื่อนสารอาหารที่คุณต้องการในแต่ละมื้อ ระบบจะค้นหาเมนูอาหารจริงในฐานข้อมูลที่ให้สารอาหารตรงกับความต้องการของคุณมากที่สุด",
-    presetGoalsLabel: "เป้าหมายยอดนิยม:",
-    lblCalories: "พลังงานรวม (Calories)",
-    lblProtein: "โปรตีน (Protein)",
-    lblCarbs: "คาร์โบไฮเดรต (Carbohydrates)",
-    lblFats: "ไขมันรวม (Total Fats)",
-    lblSugar: "น้ำตาลอิสระ (Free Sugar)",
-    lblSodium: "โซเดียม (Sodium)",
-    lblFibre: "ใยอาหาร (Fibre)",
-    btnFindMatches: "ค้นหาเมนูที่ตรงกับเป้าหมาย",
-    targetMatchesHeading: "เมนูที่ตรงกับเป้าหมายสารอาหารของคุณ",
-    targetMatchesSub: "เรียงตามความสอดคล้องกับสารอาหารที่คุณกำหนด",
+    kcal: 'พลังงาน', protein: 'โปรตีน', carbs: 'คาร์บ', fats: 'ไขมัน', sugar: 'น้ำตาล', sodium: 'โซเดียม', fibre: 'ใยอาหาร',
+    calcium: 'แคลเซียม', iron: 'ธาตุเหล็ก', vitamin_c: 'วิตามินซี', folate: 'โฟเลต',
+    grade: 'เกรด', group: 'กลุ่มอาหาร', nrf: 'คะแนน NRF',
+    gradeWord: { A: 'ดีต่อสุขภาพ', B: 'ปานกลาง', C: 'ควรจำกัด' },
+    whyA: 'น้ำตาล ไขมัน และโซเดียมต่ำทั้งสามตัว',
+    whyB: (n, lim) => `${n}ยังไม่ต่ำกว่า ${lim}`,
+    whyBMany: list => `${list}ยังไม่ต่ำพอสำหรับเกรด A`,
+    whyC: (n, lim) => `${n}เกิน ${lim}`,
+    limitsLabel: 'เกณฑ์น้ำตาล ไขมัน และโซเดียม',
 
-    // Tab 3: Nutri-Grade AI
-    gradeContextTag: "ห้องทดลองวินิจฉัยสุขภาพอาหาร (Nutri-Grade AI Lab)",
-    gradeHeading: "ทดสอบคำนวณ Nutri-Grade ของเมนูอาหาร",
-    gradeDesc: "จำลองสัดส่วนสารอาหารเพื่อประเมินเกรดสุขภาพ (Grade A/B/C) ด้วย Random Forest Classifier พร้อมตรวจสอบความสมดุลของพลังงานด้วย Atwater Energy Balance",
-    gradeFormTitle: "สัดส่วนสารอาหารในสูตร",
-    gradeFormDesc: "ระบุปริมาณสารอาหารจำกัดและสารอาหารหลักต่อ 1 ที่",
-    gradePresetsLabel: "กรณีทดสอบมาตรฐาน:",
-    btnPredictGrade: "ประมวลผลการจัดเกรด AI",
-    readyToPredict: "ระบบพร้อมคำนวณเกรด",
-    readyToPredictSub: "กดปุ่ม 'ประมวลผลการจัดเกรด AI' เพื่อดูผลลัพธ์และคำแนะนำ",
-    predictedGradeLabel: "เกรดสุขภาพที่ประเมินได้",
-    atwaterTitle: "การตรวจสอบสมดุลพลังงาน (Atwater Balance)",
-    classProbabilities: "ความน่าจะเป็นของการจัดเกรดแต่ละระดับ",
-    dietaryGuidanceTitle: "คำแนะนำทางโภชนาการ",
+    targetTitle: 'ตั้งเป้าสารอาหาร แล้วดูว่าเมนูไหนใกล้ที่สุด',
+    targetLead: 'เลือกเป้าหมายสำเร็จรูป หรือปรับเองทีละค่า ผลลัพธ์จะเปลี่ยนตามทันที',
+    presetLegend: 'เป้าหมายสำเร็จรูป',
+    presets: { protein: 'โปรตีนสูง', lowcarb: 'คาร์บต่ำ', light: 'แคลต่ำ', lowsalt: 'โซเดียมต่ำ' },
+    targetResults: 'เมนูที่ใกล้เป้าหมาย',
+    targetSub: 'ตัวเลขเล็กคือส่วนต่างจากค่าที่ตั้งไว้',
+    tKcal: 'แคลไม่เกินเป้า', tProtein: 'โปรตีนถึงเป้า', tSodium: 'โซเดียมไม่เกินเป้า',
+    jumpTarget: 'ดูเมนูที่ใกล้เป้าหมาย', jumpGrade: 'ดูเกรด',
+    energyHint: (est, set) => `โปรตีน คาร์บ และไขมันที่ตั้งไว้รวมกันให้พลังงานราว ${est} kcal แต่ตั้งพลังงานไว้ ${set} kcal`,
+    energyFix: est => `ปรับพลังงานเป็น ${est} kcal`,
 
-    // Tab 4: 2D PCA Map
-    pcaContextTag: "การจัดกลุ่มอาหาร 5 คลัสเตอร์ (Food Clusters)",
-    pcaHeading: "แผนภาพความสัมพันธ์ของสารอาหาร 2 มิติ (2D PCA)",
-    pcaDesc: "ลดมิติข้อมูลสารอาหาร 11 มิติ สู่พิกัด 2 มิติ เพื่อแสดงให้เห็นการจัดกลุ่มตามธรรมชาติของอาหาร 1,014 ชนิด",
+    gradeTitle: 'เช็กเกรดจากค่าโภชนาการ',
+    gradeLead: 'กรอกตัวเลขจากฉลากหรือสูตรของคุณ เกรดจะเปลี่ยนตามทันที',
+    samplesLegend: 'ลองค่าตัวอย่าง',
+    samples: { lean: 'โปรตีนสูง ไขมันต่ำ', mid: 'กลาง ๆ', sweet: 'หวานจัด', rich: 'มันและเค็ม' },
+    gradeIs: g => `เกรด ${g}`,
+    disagree: (rule, model) => `ถ้าดูจากเกณฑ์ตรง ๆ จะได้เกรด ${rule} แต่โมเดลประเมินเป็น ${model} ค่านี้อยู่ใกล้เส้นแบ่งเกรด`,
+    sureTitle: 'โมเดลมั่นใจแค่ไหน',
+    energyFrom: k => `พลังงานที่คำนวณจากค่าที่กรอก ${k} kcal (โปรตีน × 4 + คาร์บ × 4 + ไขมัน × 9)`,
 
-    // Tab 5: Model Analytics
-    evalContextTag: "สถิติและการประเมินประสิทธิภาพ (Model Benchmarks)",
-    evalHeading: "รายงานความแม่นยำของโมเดล Machine Learning",
-    evalDesc: "ผลการทดสอบความแม่นยำของ Random Forest Classifier บนชุดข้อมูลทดสอบจริงแบบ Stratified 80/20",
-    metricAccuracy: "ความแม่นยำรวม (Accuracy)",
-    metricMacroF1: "Macro F1-Score",
-    metricTestSamples: "จำนวนตัวอย่างทดสอบ",
-    metricTrees: "จำนวน Decision Trees",
-    metricAccSub: "ทดสอบกับ 20% ของข้อมูลที่ไม่เคยเห็น",
-    metricF1Sub: "ค่าเฉลี่ยสมดุลทุกคลาส",
-    metricSampleSub: "รายการอาหารที่นำมาประเมิน",
-    metricTreesSub: "โครงสร้าง Random Forest",
-    cmHeading: "ตาราง Confusion Matrix",
-    cmCaption: "เปรียบเทียบเกรดจริงกับเกรดที่ AI ทำนาย",
-    featImpHeading: "สารอาหารที่มีผลต่อการจัดเกรดมากที่สุด",
-    featImpCaption: "น้ำหนักความสำคัญของสารอาหาร (Gini Importance)",
+    allTitle: 'เมนูทั้งหมด', allLead: 'เลือกเมนูเพื่อดูรายละเอียดและเมนูที่คล้ายกัน',
+    allGrades: 'ทุกเกรด', allGroups: 'ทุกกลุ่ม',
+    range: (a, b, n) => `${a}–${b} จาก ${n} เมนู`, prev: 'ก่อนหน้า', next: 'ถัดไป',
+    noDish: 'ไม่พบเมนูที่ตรงกับตัวกรอง', noDishFix: 'ลองใช้คำที่สั้นลง หรือล้างตัวกรอง', clearFilters: 'ล้างตัวกรอง',
 
-    // Tab 6: Dataset Explorer
-    explorerContextTag: "คลังข้อมูลสูตรอาหาร (Recipe Database)",
-    explorerHeading: "ค้นหาข้อมูลโภชนาการในคลังสูตรอาหาร",
-    explorerDesc: "สำรวจรายการอาหาร 1,014 เมนู พร้อมคะแนน NRF 5.3 และเกรดสุขภาพ Nutri-Grade ครบถ้วน",
-    thDishName: "ชื่อเมนูอาหาร",
-    thCategory: "กลุ่มสารอาหาร (Cluster)",
-    thGrade: "เกรด",
-    thNRF: "NRF 5.3",
-    thCalories: "พลังงาน (kcal)",
-    thProtein: "โปรตีน (g)",
-    thCarbs: "คาร์บ (g)",
-    thFats: "ไขมัน (g)",
-    thSugar: "น้ำตาล (g)",
-    thSodium: "โซเดียม (mg)",
-    btnPrev: "ย้อนกลับ",
-    btnNext: "ถัดไป",
+    aboutTitle: 'NutriSavor ทำงานอย่างไร',
+    aboutLead: 'ระบบเทียบสารอาหาร 11 ชนิดของแต่ละเมนู แล้วหาเมนูที่ตัวเลขใกล้กันที่สุด ไม่ได้ดูจากวัตถุดิบหรือความนิยม',
+    mapTitle: 'แผนที่อาหาร',
+    mapLead: 'หนึ่งจุดคือหนึ่งเมนู จุดที่อยู่ใกล้กันมีสารอาหารคล้ายกัน เลือกกลุ่มเพื่อดูว่าอยู่ตรงไหน หรือกดที่จุดเพื่อดูเมนู',
+    mapAlt: 'แผนภาพจุดของเมนูทั้งหมด ดูรายการเดียวกันเป็นตารางได้ที่หน้าเมนูทั้งหมด',
+    mapOut: n => `ไม่ได้แสดง ${n} เมนูที่ค่าสูงผิดปกติจนอยู่นอกกรอบ (เทคนิคที่ใช้: K-Means และ PCA)`,
+    groupStat: (n, k) => `${n} เมนู เฉลี่ย ${k} kcal`,
+    groups: { sweet: 'ของหวาน', rich: 'ไขมันสูง', protein: 'โปรตีนสูง', light: 'อาหารเบา', balanced: 'อาหารสมดุล', spice: 'เครื่องเทศและของดอง', savoury: 'อาหารคาวรสเค็ม' },
+    oddSodium: 'โซเดียมสูงกว่าที่แนะนำทั้งวัน (2,300 mg) ตัวเลขนี้มาจากชุดข้อมูลต้นทางและอาจคลาดเคลื่อน',
+    accTitle: 'เกรดแม่นแค่ไหน',
+    accLead: (ok, n, pct) => `ทดสอบกับ ${n} เมนูที่โมเดลไม่เคยเห็น ทายเกรดถูก ${ok} เมนู (${pct}%)`,
+    accF1: f => `Random Forest 100 ต้น ค่า Macro F1 ${f}`,
+    actual: g => `เกรดจริง ${g}`, predicted: g => `ทายว่า ${g}`,
+    weightTitle: 'สารอาหารที่มีผลต่อเกรดมากที่สุด',
+    weightLead: 'น้ำหนักที่โมเดลให้กับสารอาหารแต่ละตัว',
 
-    // Modal
-    modalCatalogTitle: "คลังเมนูอาหารทั้งหมด (1,014 รายการ)",
-    modalCatalogSub: "คลิกเลือกเมนูที่ต้องการ เพื่อนำไปวิเคราะห์และหาเมนูที่ใกล้เคียงทันที",
-    btnClose: "ปิดหน้าต่าง"
+    errTitle: 'โหลดข้อมูลไม่สำเร็จ', errFix: 'ตรวจว่าเซิร์ฟเวอร์ยังทำงานอยู่ แล้วลองอีกครั้ง', retry: 'ลองอีกครั้ง',
+    missTitle: q => `ไม่พบเมนู “${q}”`, missFix: 'ค้นหาจากช่องด้านบน หรือเลือกจากรายการทั้งหมด', browse: 'ดูเมนูทั้งหมด',
+    footNote: 'ใช้เปรียบเทียบเบื้องต้น ไม่ใช่คำแนะนำทางการแพทย์', madeBy: 'จัดทำโดย',
   },
   en: {
-    appSubtitle: "Intelligent Culinary Nutrition & Health Analytics",
-    tabSearch: "Dish Similarity",
-    tabTarget: "Target Optimizer",
-    tabGrade: "Nutri-Grade AI",
-    tabPca: "2D Food Map",
-    tabEval: "Model Analytics",
-    tabExplorer: "Recipe Catalog",
+    title: 'NutriSavor: compare dishes by nutrients',
+    skip: 'Skip to content',
+    navSimilar: 'Similar', navTarget: 'Targets', navGrade: 'Grade', navAll: 'All dishes', navAbout: 'About',
+    switchLang: 'ไทย', switchLangLabel: 'เปลี่ยนเป็นภาษาไทย',
+    toDark: 'Switch to dark mode', toLight: 'Switch to light mode',
 
-    // Tab 1: Similarity
-    searchContextTag: "Culinary Vector Matching Engine",
-    searchHeading: "Find Healthier & Nutritionally Matched Meals",
-    searchDesc: "Select your favorite dish to discover delicious alternatives with comparable macronutrients, balanced calories, and verified Nutri-Grades.",
-    topKLabel: "Show:",
-    btnSearch: "Find Matches",
-    quickSuggestions: "Popular Inspirations:",
-    btnBrowseCatalog: "Browse All Dishes (1,014)",
-    targetDishBadge: "Reference Baseline Dish",
-    nrfScore: "NRF 5.3 Score",
-    calories: "Energy",
-    protein: "Protein",
-    carbs: "Carbs",
-    fats: "Fats",
-    macroRatioTitle: "Calorie Distribution (% kcal)",
-    radarComparisonTitle: "Nutrient Profile (% Daily Value)",
-    radarComparisonSub: "Comparing micronutrient and macronutrient densities with top recommendation",
-    recsHeading: "Ranked Nutritional Matches",
-    recsSub: "Dishes with closest nutrient vector profile and caloric alignment",
+    similarTitle: 'Find dishes with nutrients close to your favourite',
+    searchPh: 'Type a dish, such as paneer', searchLabel: 'Search dishes', searchBtn: 'Find similar', clear: 'Clear search',
+    tryLabel: 'Try',
+    noMatch: q => `No dish matches “${q}”. Try a shorter word such as chicken, dal or rice.`,
+    moreMatches: n => `${n} more. Keep typing to narrow the list.`,
+    exampleNote: 'This is an example. Search above for your own dish.',
+    resultsTitle: 'Closest dishes',
+    resultsSub: 'Compared on 11 nutrients. Small numbers show the difference from the chosen dish.',
+    weakNote: 'This dish is quite unlike the others, so nothing is a very close match.',
+    fAll: 'All', fGrade: 'Better grade', fKcal: 'Fewer calories', fProtein: 'More protein', fSodium: 'Less sodium',
+    noFilter: 'No close dish fits this filter', noFilterFix: 'Go back to all the close dishes.', showAll: 'Show all',
+    showMore: n => `Show ${n} more`,
+    useDish: 'Find dishes similar to this',
+    dish: 'Dish', thatDish: 'This dish', match: 'Similarity', matchSr: 'Similarity',
+    thisDish: 'Chosen dish', yourTarget: 'Target', compareNote: 'Bars show % of the recommended daily amount', nutrient: 'Nutrient',
 
-    // Tab 2: Target Optimizer
-    targetContextTag: "Dietary Goal Solver",
-    targetHeading: "Target-to-Meal Nutritional Optimizer",
-    targetDesc: "Dial in your specific macronutrient boundaries. Our algorithm projects your nutritional targets to find matching real-world dishes.",
-    presetGoalsLabel: "Dietary Presets:",
-    lblCalories: "Caloric Energy",
-    lblProtein: "Dietary Protein",
-    lblCarbs: "Carbohydrates",
-    lblFats: "Total Fats",
-    lblSugar: "Free Sugar",
-    lblSodium: "Sodium",
-    lblFibre: "Dietary Fibre",
-    btnFindMatches: "Solve Optimal Meal Candidates",
-    targetMatchesHeading: "Optimized Meal Candidates",
-    targetMatchesSub: "Dishes with closest vector proximity to your nutrient specifications",
+    kcal: 'Energy', protein: 'Protein', carbs: 'Carbs', fats: 'Fat', sugar: 'Sugar', sodium: 'Sodium', fibre: 'Fibre',
+    calcium: 'Calcium', iron: 'Iron', vitamin_c: 'Vitamin C', folate: 'Folate',
+    grade: 'Grade', group: 'Food group', nrf: 'NRF score',
+    gradeWord: { A: 'Healthy', B: 'Moderate', C: 'Limit' },
+    whyA: 'Sugar, fat and sodium are all low',
+    whyB: (n, lim) => `${n} is not below ${lim}`,
+    whyBMany: list => `${list} are not low enough for grade A`,
+    whyC: (n, lim) => `${n} is over ${lim}`,
+    limitsLabel: 'Sugar, fat and sodium limits',
 
-    // Tab 3: Nutri-Grade AI
-    gradeContextTag: "Health Diagnostic AI",
-    gradeHeading: "Nutri-Grade Formulation Lab",
-    gradeDesc: "Simulate custom nutritional formulations to assess clinical Nutri-Grades (A/B/C) with Random Forest intelligence and Atwater energy consistency validation.",
-    gradeFormTitle: "Nutrient Composition Form",
-    gradeFormDesc: "Enter limiting nutrients and macronutrients per 100g/serving.",
-    gradePresetsLabel: "Test Benchmarks:",
-    btnPredictGrade: "Run Nutri-Grade AI Prediction",
-    readyToPredict: "Formulation Standby",
-    readyToPredictSub: "Click 'Run Nutri-Grade AI Prediction' to calculate class probabilities and dietary guidance.",
-    predictedGradeLabel: "Predicted Nutri-Grade",
-    atwaterTitle: "Atwater Energy Balance",
-    classProbabilities: "Classification Probability Breakdown",
-    dietaryGuidanceTitle: "Nutritional Interpretation",
+    targetTitle: 'Set nutrient targets and see which dishes come closest',
+    targetLead: 'Start from a preset or adjust each value. Results update as you go.',
+    presetLegend: 'Presets',
+    presets: { protein: 'High protein', lowcarb: 'Low carb', light: 'Low calorie', lowsalt: 'Low sodium' },
+    targetResults: 'Closest to your targets',
+    targetSub: 'Small numbers show the difference from your targets.',
+    tKcal: 'Within calories', tProtein: 'Enough protein', tSodium: 'Within sodium',
+    jumpTarget: 'See closest dishes', jumpGrade: 'See the grade',
+    energyHint: (est, set) => `The protein, carbs and fat you set add up to about ${est} kcal, but energy is set to ${set} kcal.`,
+    energyFix: est => `Set energy to ${est} kcal`,
 
-    // Tab 4: 2D PCA Map
-    pcaContextTag: "Unsupervised Clustering & 2D Projection",
-    pcaHeading: "2D Culinary Nutrition Landscape",
-    pcaDesc: "11-dimensional nutritional vectors projected onto 2 principal components. Explore how recipes group into 5 distinct dietary clusters.",
+    gradeTitle: 'Check a grade from nutrition values',
+    gradeLead: 'Enter numbers from a label or your own recipe. The grade updates as you type.',
+    samplesLegend: 'Try sample values',
+    samples: { lean: 'High protein, low fat', mid: 'In between', sweet: 'Very sweet', rich: 'Fatty and salty' },
+    gradeIs: g => `Grade ${g}`,
+    disagree: (rule, model) => `The limits alone would give grade ${rule}, but the model says ${model}. These values sit close to a grade boundary.`,
+    sureTitle: 'How sure the model is',
+    energyFrom: k => `Energy worked out from your values: ${k} kcal (protein × 4 + carbs × 4 + fat × 9)`,
 
-    // Tab 5: Model Analytics
-    evalContextTag: "Validation Benchmarks & Interpretability",
-    evalHeading: "Machine Learning Model Performance",
-    evalDesc: "Stratified held-out test evaluation benchmarks for the Random Forest Classifier, including confusion matrix and feature contribution analysis.",
-    metricAccuracy: "Classification Accuracy",
-    metricMacroF1: "Macro F1-Score",
-    metricTestSamples: "Held-Out Test Sample",
-    metricTrees: "Ensemble Estimators",
-    metricAccSub: "Stratified 80/20 Test Split",
-    metricF1Sub: "Unweighted Mean per Class",
-    metricSampleSub: "Dishes Evaluated",
-    metricTreesSub: "Gini Impurity Decision Trees",
-    cmHeading: "Confusion Matrix",
-    cmCaption: "Actual Ground-Truth versus Predicted Nutri-Grade",
-    featImpHeading: "Nutrient Feature Importance",
-    featImpCaption: "Gini impurity decrease across decision tree ensembles",
+    allTitle: 'All dishes', allLead: 'Choose a dish to see its details and similar dishes.',
+    allGrades: 'All grades', allGroups: 'All groups',
+    range: (a, b, n) => `${a}–${b} of ${n} dishes`, prev: 'Previous', next: 'Next',
+    noDish: 'No dish fits these filters', noDishFix: 'Try a shorter word, or clear the filters.', clearFilters: 'Clear filters',
 
-    // Tab 6: Dataset Explorer
-    explorerContextTag: "Indexed Food Registry",
-    explorerHeading: "Recipe Nutrition Catalog",
-    explorerDesc: "Browse 1,014 authentic Indian culinary items with calculated NRF 5.3 Nutrient Density Scores and Nutri-Grades.",
-    thDishName: "Recipe Name",
-    thCategory: "Cluster Profile",
-    thGrade: "Grade",
-    thNRF: "NRF 5.3",
-    thCalories: "Calories (kcal)",
-    thProtein: "Protein (g)",
-    thCarbs: "Carbs (g)",
-    thFats: "Fats (g)",
-    thSugar: "Sugar (g)",
-    thSodium: "Sodium (mg)",
-    btnPrev: "Previous",
-    btnNext: "Next",
+    aboutTitle: 'How NutriSavor works',
+    aboutLead: 'It compares 11 nutrients in every dish and finds the ones whose numbers are closest. Ingredients and popularity play no part.',
+    mapTitle: 'Food map',
+    mapLead: 'Each dot is a dish, and dots close together have similar nutrients. Choose a group to see where it sits, or select a dot to open the dish.',
+    mapAlt: 'Scatter plot of all dishes. The same dishes are listed as a table under All dishes.',
+    mapOut: n => `${n} dishes with extreme values fall outside the frame and are not shown. (Methods: K-Means and PCA.)`,
+    groupStat: (n, k) => `${n} dishes, ${k} kcal on average`,
+    groups: { sweet: 'Sweets', rich: 'High fat', protein: 'High protein', light: 'Light dishes', balanced: 'Balanced', spice: 'Spices and pickles', savoury: 'Savoury and salty' },
+    oddSodium: 'Sodium is above the recommended amount for a whole day (2,300 mg). This number comes from the source data and may be wrong.',
+    accTitle: 'How accurate the grades are',
+    accLead: (ok, n, pct) => `Tested on ${n} dishes the model had never seen, it graded ${ok} correctly (${pct}%).`,
+    accF1: f => `Random Forest with 100 trees, macro F1 ${f}`,
+    actual: g => `Actual ${g}`, predicted: g => `Predicted ${g}`,
+    weightTitle: 'Nutrients that affect the grade most',
+    weightLead: 'The weight the model gives each nutrient.',
 
-    // Modal
-    modalCatalogTitle: "Recipe Catalog (1,014 Items)",
-    modalCatalogSub: "Click any recipe to select it as reference and instantly calculate matches",
-    btnClose: "Close Window"
-  }
+    errTitle: 'Could not load the data', errFix: 'Check that the server is still running, then try again.', retry: 'Try again',
+    missTitle: q => `No dish called “${q}”`, missFix: 'Search above, or choose from the full list.', browse: 'See all dishes',
+    footNote: 'For rough comparison only. Not medical advice.', madeBy: 'Made by',
+  },
 };
 
-// ==========================================
-// 2. APPLICATION STATE
-// ==========================================
+// Dish names are English, so common Thai food words are mapped to them for search.
+const THAI_WORDS = {
+  'ไก่': 'chicken', 'ปลา': 'fish', 'กุ้ง': 'prawn|shrimp', 'หมู': 'pork|ham|bacon', 'แพะ': 'mutton', 'แกะ': 'mutton|lamb',
+  'เนื้อ': 'meat|mutton|beef|keema', 'ไข่': 'egg|omelette', 'ข้าว': 'rice|pulao|biryani|khichdi', 'ถั่ว': 'dal|gram|bean|pea|peanut|rajmah',
+  'แกง': 'curry|korma', 'ซุป': 'soup', 'สลัด': 'salad', 'ชา': 'tea', 'กาแฟ': 'coffee', 'นม': 'milk|kheer', 'ชีส': 'cheese|paneer',
+  'ผักโขม': 'spinach|palak', 'ผัก': 'vegetable', 'มันฝรั่ง': 'potato|aloo', 'มะเขือเทศ': 'tomato', 'มะเขือ': 'brinjal', 'เห็ด': 'mushroom',
+  'ฟักทอง': 'pumpkin', 'แครอท': 'carrot', 'กะหล่ำ': 'cabbage|cauliflower', 'หัวหอม': 'onion', 'หอมใหญ่': 'onion', 'มะม่วง': 'mango',
+  'กล้วย': 'banana', 'แอปเปิล': 'apple', 'ส้ม': 'orange', 'มะนาว': 'lemon', 'มะพร้าว': 'coconut', 'เค้ก': 'cake', 'คุกกี้': 'biscuit|cookie',
+  'ไอศกรีม': 'ice cream', 'ขนมปัง': 'bread|toast', 'แซนด์วิช': 'sandwich', 'พาสต้า': 'macaroni|pasta|spaghetti', 'พิซซ่า': 'pizza',
+  'โยเกิร์ต': 'curd|raita|lassi|yoghurt', 'น้ำผลไม้': 'juice|punch', 'ช็อกโกแลต': 'chocolate', 'โดซ่า': 'dosa', 'พุดดิ้ง': 'pudding',
+  'แยม': 'jam', 'ซอส': 'sauce', 'ดอง': 'pickle', 'เครื่องเทศ': 'masala', 'โรตี': 'roti|paratha|parantha|naan|chapati|poori',
+  'ย่าง': 'grilled|tikka|tandoori|roast', 'ทอด': 'fried|pakora|fritter|cutlet', 'อบ': 'baked',
+};
+
+// ---------------------------------------------------------------- Domain facts
+
+// Same limits as assign_nutri_grade() in src/preprocessing/data_processor.py
+const LIMITS = [
+  { key: 'sugar', unit: 'g', a: 5, c: 15 },
+  { key: 'fats', unit: 'g', a: 5, c: 20 },
+  { key: 'sodium', unit: 'mg', a: 200, c: 600 },
+];
+const GRADES = ['A', 'B', 'C'];
+
+const NUTRIENTS = [
+  { key: 'kcal', field: 'calories', unit: 'kcal', daily: 2000 },
+  { key: 'protein', field: 'protein', unit: 'g', daily: 50 },
+  { key: 'carbs', field: 'carbs', unit: 'g', daily: 275 },
+  { key: 'fats', field: 'fats', unit: 'g', daily: 78 },
+  { key: 'sugar', field: 'sugar', unit: 'g', daily: 50 },
+  { key: 'sodium', field: 'sodium', unit: 'mg', daily: 2300 },
+  { key: 'fibre', field: 'fibre', unit: 'g', daily: 28 },
+  { key: 'calcium', field: 'calcium', unit: 'mg', daily: 1300 },
+  { key: 'iron', field: 'iron', unit: 'mg', daily: 18 },
+  { key: 'vitamin_c', field: 'vitamin_c', unit: 'mg', daily: 90 },
+  { key: 'folate', field: 'folate', unit: 'µg', daily: 400 },
+];
+const ROW_NUTRIENTS = ['calories', 'protein', 'sugar', 'fats', 'sodium'].map(f => NUTRIENTS.find(n => n.field === f));
+
+const EXAMPLE = 'Butter chicken';
+const EXAMPLES = ['Dal makhani', 'Masala dosa', 'Tandoori chicken', 'Fish curry (Machli curry)', 'Gulab Jamun with khoya'];
+
+// Slider ranges follow the data: no dish has more than 22 g of protein, for example.
+const TARGETS = [
+  { field: 'calories', api: 'Calories', max: 850, step: 10 },
+  { field: 'protein', api: 'Protein', max: 22, step: 1 },
+  { field: 'carbs', api: 'Carbohydrates', max: 90, step: 1 },
+  { field: 'fats', api: 'Fats', max: 90, step: 1 },
+  { field: 'sugar', api: 'Free Sugar', max: 60, step: 1 },
+  { field: 'sodium', api: 'Sodium', max: 1000, step: 10 }, // matching treats anything saltier the same
+];
+const PRESETS = {
+  protein: { values: { calories: 150, protein: 15, carbs: 8, fats: 6, sugar: 2, sodium: 200 }, filter: 'all' },
+  lowcarb: { values: { calories: 190, protein: 9, carbs: 4, fats: 15, sugar: 1, sodium: 250 }, filter: 'all' },
+  light: { values: { calories: 100, protein: 5, carbs: 10, fats: 4, sugar: 2, sodium: 150 }, filter: 'tKcal' },
+  lowsalt: { values: { calories: 150, protein: 5, carbs: 18, fats: 6, sugar: 3, sodium: 50 }, filter: 'tSodium' },
+};
+const GRADE_FIELDS = [
+  { field: 'sugar', api: 'sugar', step: 0.5 }, { field: 'fats', api: 'fat', step: 0.5 }, { field: 'sodium', api: 'sodium', step: 10 },
+  { field: 'protein', api: 'protein', step: 0.5 }, { field: 'carbs', api: 'carb', step: 0.5 }, { field: 'fibre', api: 'fiber', step: 0.5 },
+];
+const SAMPLES = {
+  lean: { sugar: 1.5, fats: 3, sodium: 120, protein: 22, carbs: 8, fibre: 4 },
+  mid: { sugar: 8, fats: 12, sodium: 450, protein: 12, carbs: 25, fibre: 2.5 },
+  sweet: { sugar: 28, fats: 14, sodium: 90, protein: 4, carbs: 55, fibre: 0.5 },
+  rich: { sugar: 2, fats: 32, sodium: 750, protein: 18, carbs: 10, fibre: 1 },
+};
+
+// ---------------------------------------------------------------- State and helpers
+
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* private mode */ } },
+};
+
+const PAGE = 25;      // rows per page in the full list
+const POOL = 40;      // neighbours fetched, so filters have something to work with
+const FIRST = 6;      // neighbours shown before "show more"
+
 const state = {
-  lang: 'th',
-  theme: 'dark',
-  currentTab: 'tab-search',
-  status: null,
-  radarChart: null,
-  pcaChart: null,
-  featImpChart: null,
-  explorer: {
-    query: '',
-    category: '',
-    grade: '',
-    offset: 0,
-    limit: 50,
-    total: 0
-  }
+  lang: store.get('nutrisavor_lang') === 'en' ? 'en' : 'th',
+  view: null,
+  similar: { name: null, example: false, data: null, filter: 'all', shown: FIRST, open: null },
+  target: { values: { ...PRESETS.protein.values }, preset: 'protein', data: null, filter: 'all', shown: FIRST, open: null },
+  grade: { values: { sugar: 3, fats: 4, sodium: 150, protein: 15, carbs: 10, fibre: 3.5 }, sample: null, data: null },
+  all: { q: '', grade: '', group: '', sort: 'name', dir: 1, page: 0 },
+  about: { group: null },
 };
 
-// ==========================================
-// 3. INITIALIZATION & LIFECYCLE
-// ==========================================
-document.addEventListener('DOMContentLoaded', () => {
-  initTheme();
-  initLanguage();
-  initNavigation();
-  initSearchTab();
-  initTargetTab();
-  initGradeTab();
-  initPcaTab();
-  initEvalTab();
-  initExplorerTab();
+const $ = id => document.getElementById(id);
+const t = (key, ...args) => {
+  const v = TEXT[state.lang][key];
+  return typeof v === 'function' ? v(...args) : v;
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = v => Number(v).toLocaleString('en-US', { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 1 }).replace('-', '−');
+const letter = grade => String(grade || 'B').charAt(0);
+const badge = (g, cls = '') => `<span class="grade grade-${g} ${cls}"><span class="sr">${t('grade')} </span>${g}</span>`;
+const debounce = (fn, ms) => { let id; return (...a) => { clearTimeout(id); id = setTimeout(() => fn(...a), ms); }; };
+const dishLink = name => `#similar/${encodeURIComponent(name)}`;
+const chips = (items, current, attr) => items.map(([id, label]) =>
+  `<button type="button" class="chip" data-${attr}="${id}" aria-pressed="${id === current}">${esc(label)}</button>`).join('');
+const skeleton = n => `<div class="skeleton" aria-hidden="true">${'<i></i>'.repeat(n)}</div>`;
+const problem = (title, text, action) =>
+  `<div class="empty" role="alert"><h2>${esc(title)}</h2><p>${esc(text)}</p>${action}</div>`;
+const errorBox = () => problem(t('errTitle'), t('errFix'), `<button type="button" class="btn btn-quiet" data-retry>${t('retry')}</button>`);
 
-  fetchSystemStatus();
+async function api(path, body) {
+  const res = await fetch(path, body && {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`${path} returned ${res.status}`);
+  return res.json();
+}
+
+// One request per resource; a failed one is forgotten so that retry works.
+const cache = {};
+function once(key, load) {
+  cache[key] ??= load().catch(err => { delete cache[key]; throw err; });
+  return cache[key];
+}
+const clean = d => ({ ...d, name: d.name.trim() });
+const loadDishes = () => once('dishes', async () => (await api('/api/dishes?limit=5000')).dishes.map(clean));
+const loadGroups = () => once('groups', async () => {
+  const { clusters, points } = await api('/api/clusters');
+  clusters.forEach(c => { c.key = groupKey(c); });
+  clusters.sort((a, b) => b.count - a.count);
+  return { clusters, points: points.map(clean), byDish: new Map(points.map(p => [p.name.trim(), p.cluster_id])) };
 });
 
-// ==========================================
-// 4. THEME & LANGUAGE CONTROLLERS
-// ==========================================
-function initTheme() {
-  const savedTheme = localStorage.getItem('nutrisavor_theme') || 'dark';
-  setTheme(savedTheme);
-
-  document.getElementById('themeToggleBtn').addEventListener('click', () => {
-    const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
-  });
+function groupKey({ name }) {
+  return [['Sweet', 'sweet'], ['Rich', 'rich'], ['Protein', 'protein'], ['Spice', 'spice'], ['Salty', 'savoury'], ['Light', 'light']].find(([w]) => name.includes(w))?.[1] || 'balanced';
 }
+const groupName = c => t('groups')[c.key];
 
-function setTheme(theme) {
-  state.theme = theme;
-  localStorage.setItem('nutrisavor_theme', theme);
-  document.body.className = theme === 'dark' ? 'theme-dark' : 'theme-light';
-  document.documentElement.setAttribute('data-theme', theme);
+// ---------------------------------------------------------------- Search
 
-  if (state.radarChart) state.radarChart.update();
-  if (state.pcaChart) state.pcaChart.update();
-  if (state.featImpChart) state.featImpChart.update();
-}
+function searchDishes(dishes, query) {
+  let rest = query.trim().toLowerCase();
+  if (!rest) return dishes;
+  const tests = [];
 
-function initLanguage() {
-  const savedLang = localStorage.getItem('nutrisavor_lang') || 'th';
-  setLanguage(savedLang);
-
-  document.querySelectorAll('.lang-option').forEach(btn => {
-    btn.addEventListener('click', () => {
-      setLanguage(btn.getAttribute('data-lang'));
-    });
-  });
-}
-
-function setLanguage(lang) {
-  state.lang = lang;
-  localStorage.setItem('nutrisavor_lang', lang);
-
-  document.querySelectorAll('.lang-option').forEach(btn => {
-    btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
-  });
-
-  const dict = I18N[lang] || I18N.th;
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    if (dict[key]) {
-      el.textContent = dict[key];
+  if (/[\u0E00-\u0E7F]/.test(rest)) {
+    const words = Object.keys(THAI_WORDS).sort((a, b) => b.length - a.length);
+    const add = w => tests.push(new RegExp(`\\b(${THAI_WORDS[w]})(s|es)?\\b`));
+    for (const w of words) if (rest.includes(w)) { add(w); rest = rest.replace(w, ' '); }
+    if (!tests.length) {
+      const partial = rest.length > 1 && words.filter(w => w.startsWith(rest));
+      if (!partial || !partial.length) return [];
+      tests.push(new RegExp(`\\b(${partial.map(w => THAI_WORDS[w]).join('|')})(s|es)?\\b`));
     }
-  });
-
-  updateTargetCalorieEstimate();
-}
-
-// ==========================================
-// 5. NAVIGATION CONTROLLER
-// ==========================================
-function initNavigation() {
-  document.querySelectorAll('.nav-item').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const targetBtn = e.target.closest('.nav-item') || btn;
-      const tabId = targetBtn.getAttribute('data-tab');
-      if (tabId) switchTab(tabId);
-    });
-  });
-}
-
-function switchTab(tabId) {
-  state.currentTab = tabId;
-
-  document.querySelectorAll('.nav-item').forEach(btn => {
-    btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
-  });
-
-  document.querySelectorAll('.view-panel').forEach(pane => {
-    pane.classList.toggle('active', pane.id === tabId);
-  });
-
-  window.scrollTo({ top: 0, behavior: 'instant' });
-
-  if (tabId === 'tab-pca' && !state.pcaChart) {
-    loadPcaClusterData();
-  } else if (tabId === 'tab-eval' && !state.featImpChart) {
-    loadEvaluationData();
-  } else if (tabId === 'tab-explorer') {
-    loadExplorerData();
+    rest = rest.replace(/[\u0E00-\u0E7F]+/g, ' ');
   }
+  const tokens = rest.split(/\s+/).filter(Boolean);
+  const first = tokens.join(' ');
+  const rank = name => (first && name.startsWith(first) ? 0 : first && name.includes(` ${first}`) ? 1 : 2);
+
+  return dishes
+    .map(d => ({ d, n: d.name.toLowerCase() }))
+    .filter(({ n }) => tokens.every(w => n.includes(w)) && tests.every(re => re.test(n)))
+    .sort((a, b) => rank(a.n) - rank(b.n) || a.n.length - b.n.length)
+    .map(x => x.d);
 }
 
-// ==========================================
-// 6. REST API SERVICE LAYER
-// ==========================================
-async function apiGet(endpoint) {
+// ---------------------------------------------------------------- Grade explanation
+
+function joinList(items) {
+  if (items.length < 2) return items.join('');
+  const head = items.slice(0, -1), last = items.at(-1);
+  return state.lang === 'th' ? `${head.join(' ')} และ${last}` : `${head.join(', ')} and ${last}`;
+}
+
+const zone = (v, { a, c }) => (v < a ? 0 : v <= c ? 1 : 2);
+function limitPosition(v, { a, c }) {
+  const x = v < a ? v / a : v <= c ? 1 + (v - a) / (c - a) : 2 + (v - c) / v;
+  return Math.min(97, Math.max(3, (x / 3) * 100));
+}
+
+function explain(dish, grade) {
+  const level = GRADES.indexOf(grade);
+  const items = LIMITS.map(l => ({ ...l, value: dish[l.key], zone: zone(dish[l.key], l), at: limitPosition(dish[l.key], l) }));
+  let causes = level === 0 ? [] : items.filter(i => i.zone >= level);
+  // Values arrive rounded, so one sitting exactly on a limit can look like the lower zone.
+  if (level > 0 && !causes.length) causes = [items.reduce((a, b) => (b.at > a.at ? b : a))];
+  const say = level === 2 ? 'whyC' : 'whyB';
+  const inSentence = (s, n) => (n && state.lang === 'en' ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+  const text = level === 0 ? t('whyA')
+    : level === 1 && causes.length > 1 ? t('whyBMany', joinList(causes.map((i, n) => inSentence(t(i.key), n))))
+    : joinList(causes.map((i, n) => inSentence(t(say, t(i.key), `${i[level === 2 ? 'c' : 'a']} ${i.unit}`), n)));
+  return { items, causes, text, rule: GRADES[Math.max(...items.map(i => i.zone))] };
+}
+
+function limitsHtml({ items, causes }) {
+  return `<div class="limits" role="group" aria-label="${t('limitsLabel')}">
+    <div class="limits-scale" aria-hidden="true"><span>A</span><span>B</span><span>C</span></div>
+    ${items.map(i => `
+      <div class="limit ${causes.includes(i) ? 'is-cause' : ''}">
+        <div class="limit-top"><span>${t(i.key)}</span><span class="num">${fmt(i.value)} ${i.unit}</span></div>
+        <div class="limit-track" aria-hidden="true"><i></i><i></i><i></i><span class="limit-mark" style="--at:${i.at.toFixed(1)}%"></span></div>
+        <div class="limit-ends num" aria-hidden="true"><span>${i.a}</span><span>${i.c}</span></div>
+      </div>`).join('')}
+  </div>`;
+}
+
+// Some source values, mostly soups, are far too high to be believed.
+const sodiumNote = dish => (dish.sodium > 2300 ? `<p class="data-note">${t('oddSodium')}</p>` : '');
+
+const verdictHtml = (grade, why) => `<div class="verdict">${badge(grade, 'grade-lg')}
+  <span><b>${t('gradeWord')[grade]}</b><span>${esc(why)}</span></span></div>`;
+
+// ---------------------------------------------------------------- Result rows (shared by similar and target)
+
+const FILTERS = {
+  all: () => true,
+  fGrade: (d, ref) => letter(d.grade) < letter(ref.grade),
+  fKcal: (d, ref) => d.calories < ref.calories,
+  fProtein: (d, ref) => d.protein > ref.protein,
+  fSodium: (d, ref) => d.sodium < ref.sodium,
+  tKcal: (d, ref) => d.calories <= ref.calories,
+  tProtein: (d, ref) => d.protein >= ref.protein,
+  tSodium: (d, ref) => d.sodium <= ref.sodium,
+};
+
+function delta(v, ref) {
+  const diff = Math.round((v - ref) * 10) / 10;
+  if (!diff) return '=';
+  return `${diff > 0 ? '+' : '−'}${fmt(Math.abs(diff))}`;
+}
+
+function rowHtml(dish, ref, open, id) {
+  return `<li>
+    <button type="button" class="row" data-open="${esc(dish.name)}" aria-expanded="${open}" aria-controls="${id}">
+      ${badge(letter(dish.grade))}
+      <span class="row-name">${esc(dish.name)}</span>
+      ${ROW_NUTRIENTS.map(n => `<span class="cell"><span class="cell-label">${t(n.key)}</span>
+        <span class="num"><span class="sr">${t(n.key)} </span>${fmt(dish[n.field])}<span class="sr"> ${n.unit}</span></span>
+        <span class="delta num">${delta(dish[n.field], ref[n.field])}</span></span>`).join('')}
+      <span class="match num"><span class="sr">${t('matchSr')} </span>${Math.round(dish.match_pct)}%</span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="detail" id="${id}" ${open ? '' : 'hidden'}>${open ? detailHtml(dish, ref) : ''}</div>
+  </li>`;
+}
+
+function detailHtml(dish, ref) {
+  const refName = ref.name || t('yourTarget');
+  const rows = NUTRIENTS.filter(n => ref[n.field] != null);
+  const pct = (v, n) => (v / n.daily) * 100;
+  // One shared scale for every bar. Extreme sodium values are cut off at the full width.
+  const top = Math.min(100, Math.max(20, ...rows.flatMap(n => [pct(dish[n.field], n), pct(ref[n.field], n)])));
+  const width = (v, n) => `${Math.min(100, (pct(v, n) / top) * 100).toFixed(1)}%`;
+  const grade = letter(dish.grade);
+  return `
+    <p class="verdict-why">${t('gradeIs', grade)}: ${esc(explain(dish, grade).text)}</p>
+    ${sodiumNote(dish)}
+    <div class="legend"><span><i class="is-ref"></i>${esc(refName)}</span><span><i></i>${esc(dish.name)}</span><span>${t('compareNote')}</span></div>
+    <table class="compare">
+      <thead><tr><th scope="col">${t('nutrient')}</th><td class="bars"></td><th scope="col">${ref.name ? t('thisDish') : t('yourTarget')}</th><th scope="col">${t('thatDish')}</th></tr></thead>
+      <tbody>${rows.map(n => `<tr>
+        <th scope="row">${t(n.key)}</th>
+        <td class="bars" aria-hidden="true"><span style="width:${width(ref[n.field], n)}"></span><span style="width:${width(dish[n.field], n)}"></span></td>
+        <td class="num">${fmt(ref[n.field])}</td>
+        <td class="num">${fmt(dish[n.field])} ${n.unit}</td></tr>`).join('')}
+      </tbody>
+    </table>
+    <a class="btn btn-quiet" href="${dishLink(dish.name)}">${t('useDish')}</a>`;
+}
+
+function renderRows(box, slot, { ref, dishes, title, sub, filters, notice }) {
+  const hits = dishes.filter(d => FILTERS[slot.filter](d, ref));
+  const shown = hits.slice(0, slot.shown);
+  const left = Math.min(hits.length - shown.length, 10);
+  box.innerHTML = `
+    <div class="results-head">
+      ${notice ? `<p class="notice">${esc(notice)}</p>` : ''}
+      <div><h2>${esc(title)}</h2><p>${esc(sub)}</p></div>
+      <div class="chips" role="group">${chips(filters.map(f => [f, f === 'all' ? t('fAll') : t(f)]), slot.filter, 'filter')}</div>
+    </div>
+    ${shown.length ? `
+      <div class="cols" aria-hidden="true"><span></span><span>${t('dish')}</span>
+        ${ROW_NUTRIENTS.map(n => `<span>${t(n.key)}<br>${n.unit}</span>`).join('')}<span>${t('match')}</span><span></span></div>
+      <ul class="rows">${shown.map((d, i) => rowHtml(d, ref, slot.open === d.name, `${box.id}-${i}`)).join('')}</ul>
+      ${left > 0 ? `<button type="button" class="btn btn-quiet more" data-more="${left}">${t('showMore', left)}</button>` : ''}`
+    : `<div class="empty"><h3>${t('noFilter')}</h3><p>${t('noFilterFix')}</p><button type="button" class="btn btn-quiet" data-filter="all">${t('showAll')}</button></div>`}`;
+}
+
+function wireRows(box, slot, render, reload) {
+  box.addEventListener('click', e => {
+    const el = e.target.closest('[data-open],[data-filter],[data-more],[data-retry]');
+    if (!el) return;
+    const { open, filter, more } = el.dataset;
+    if (el.hasAttribute('data-retry')) return reload();
+    if (open != null) slot.open = slot.open === open ? null : open;
+    if (filter) Object.assign(slot, { filter, shown: FIRST, open: null });
+    const firstNew = slot.shown;
+    if (more) slot.shown += Number(more);
+    render();
+    // Rendering replaced the pressed control, so put focus back where it was.
+    const next = open != null ? [...box.querySelectorAll('[data-open]')].find(b => b.dataset.open === open)
+      : filter ? box.querySelector(`.chip[data-filter="${filter}"]`)
+      : box.querySelectorAll('.row')[firstNew];
+    next?.focus({ preventScroll: true });
+  });
+}
+
+// ---------------------------------------------------------------- View: similar
+
+async function showSimilar(name) {
+  const s = state.similar;
+  const wanted = name || EXAMPLE;
+  if (s.name === wanted && s.data) { s.example = !name; return renderSimilar(); }
+  Object.assign(s, { name: wanted, example: !name, data: null, filter: 'all', shown: FIRST, open: null });
+  $('dishInput').value = name || '';
+  $('clearBtn').hidden = !name;
+  $('refPanel').hidden = false;
+  $('refPanel').innerHTML = skeleton(4);
+  $('similarResults').innerHTML = skeleton(6);
   try {
-    const res = await fetch(endpoint);
-    return await res.json();
+    const data = await api(`/api/recommend/dish?name=${encodeURIComponent(wanted)}&k=${POOL}`);
+    if (s.name !== wanted) return;
+    s.data = data.success
+      ? { ref: clean(data.target_dish), dishes: data.recommendations.map(clean) }
+      : { missing: true };
   } catch (err) {
-    console.error(`API GET error on ${endpoint}:`, err);
-    return { success: false, error: err.message };
+    console.error(err);
+    if (s.name !== wanted) return;
+    s.data = { failed: true };
   }
+  renderSimilar();
 }
 
-async function apiPost(endpoint, data) {
+function renderSimilar() {
+  const s = state.similar;
+  if (!s.data) return;
+  const { ref, dishes, missing, failed } = s.data;
+  $('refPanel').hidden = !ref;
+  if (failed) { $('similarResults').innerHTML = errorBox(); return; }
+  if (missing) {
+    $('similarResults').innerHTML = problem(t('missTitle', s.name), t('missFix'), `<a class="btn btn-quiet" href="#all">${t('browse')}</a>`);
+    return;
+  }
+  document.body.classList.toggle('has-dish', !s.example);
+  const grade = letter(ref.grade);
+  const why = explain(ref, grade);
+  $('refPanel').innerHTML = `
+    <h2>${esc(ref.name)}</h2>
+    ${verdictHtml(grade, why.text)}
+    ${limitsHtml(why)}
+    ${sodiumNote(ref)}
+    <dl class="facts">
+      <div><dt>${t('kcal')}</dt><dd class="num">${fmt(ref.calories)} <small>kcal</small></dd></div>
+      <div><dt>${t('protein')}</dt><dd class="num">${fmt(ref.protein)} <small>g</small></dd></div>
+      <div><dt>${t('carbs')}</dt><dd class="num">${fmt(ref.carbs)} <small>g</small></dd></div>
+    </dl>`;
+  renderRows($('similarResults'), s, {
+    ref, dishes, title: t('resultsTitle'), sub: t('resultsSub'),
+    filters: ['all', ...(grade === 'A' ? [] : ['fGrade']), 'fKcal', 'fProtein', 'fSodium'],
+    notice: s.example ? t('exampleNote') : dishes[0]?.match_pct < 40 ? t('weakNote') : '',
+  });
+}
+
+function initSearch() {
+  const input = $('dishInput'), list = $('dishList'), box = $('suggest'), note = $('suggestNote');
+  let options = [], active = -1;
+
+  const close = () => { box.hidden = true; active = -1; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+  const pick = dish => {
+    close();
+    input.value = dish.name;
+    input.blur();
+    const link = dishLink(dish.name);
+    if (location.hash === link) showSimilar(dish.name); else location.hash = link;
+    window.scrollTo(0, 0);
+  };
+  const mark = i => {
+    active = i;
+    [...list.children].forEach((li, n) => li.setAttribute('aria-selected', n === i));
+    if (i < 0) input.removeAttribute('aria-activedescendant'); else input.setAttribute('aria-activedescendant', `opt-${i}`);
+  };
+  const suggest = async () => {
+    const q = input.value.trim();
+    $('clearBtn').hidden = !input.value;
+    if (!q) return close();
+    let dishes;
+    try { dishes = await loadDishes(); } catch { return close(); }
+    if (q !== input.value.trim() || document.activeElement !== input) return;
+    const found = searchDishes(dishes, q);
+    options = found.slice(0, 7);
+    list.innerHTML = options.map((d, i) => `<li role="option" id="opt-${i}" data-i="${i}" aria-selected="false">
+      ${badge(letter(d.grade))}<span>${esc(d.name)}</span><small class="num">${fmt(d.calories)} kcal</small></li>`).join('');
+    note.textContent = !found.length ? t('noMatch', q) : found.length > options.length ? t('moreMatches', found.length - options.length) : '';
+    note.hidden = !note.textContent;
+    box.hidden = false;
+    input.setAttribute('aria-expanded', String(options.length > 0));
+    mark(-1);
+  };
+
+  input.addEventListener('input', suggest);
+  input.addEventListener('focus', () => { input.select(); });
+  input.addEventListener('blur', close);
+  input.addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Escape') return close();
+    if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || !options.length) return;
+    e.preventDefault();
+    if (box.hidden) return suggest();
+    const n = options.length;
+    mark(e.key === 'ArrowDown' ? (active + 1) % n : (active <= 0 ? n : active) - 1);
+  });
+  // pointerdown would blur the field and close the list before the click lands
+  box.addEventListener('pointerdown', e => e.preventDefault());
+  box.addEventListener('mousedown', e => e.preventDefault());
+  list.addEventListener('click', e => { const li = e.target.closest('li'); if (li) pick(options[li.dataset.i]); });
+  $('clearBtn').addEventListener('click', () => { input.value = ''; $('clearBtn').hidden = true; close(); input.focus(); });
+
+  $('searchForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return input.focus();
+    if (active >= 0 && !box.hidden) return pick(options[active]);
+    let dishes;
+    try { dishes = await loadDishes(); } catch { return showSimilar(q); }
+    const exact = dishes.find(d => d.name.toLowerCase() === q.toLowerCase());
+    const best = exact || searchDishes(dishes, q)[0];
+    if (best) pick(best); else { input.focus(); suggest(); }
+  });
+
+  wireRows($('similarResults'), state.similar, renderSimilar, () => {
+    state.similar.data = null;
+    showSimilar(state.similar.example ? null : state.similar.name);
+  });
+}
+
+// ---------------------------------------------------------------- View: target
+
+function renderTargetForm() {
+  const s = state.target;
+  $('presets').innerHTML = chips(Object.entries(t('presets')), s.preset, 'preset');
+  $('targetFields').innerHTML = TARGETS.map(f => {
+    const n = NUTRIENTS.find(x => x.field === f.field);
+    return `<div class="slider">
+      <div class="slider-top"><label for="t-${f.field}">${t(n.key)}</label>
+        <span class="unit-input"><input type="number" inputmode="numeric" id="t-${f.field}" data-field="${f.field}" min="0" max="${f.max}" step="any"><span>${n.unit}</span></span></div>
+      <input type="range" data-field="${f.field}" min="0" max="${f.max}" step="${f.step}" aria-label="${t(n.key)} (${n.unit})">
+    </div>`;
+  }).join('');
+  syncTargetForm();
+}
+
+function syncTargetForm(skip) {
+  const { values, preset } = state.target;
+  $('targetForm').querySelectorAll('[data-field]').forEach(el => {
+    const v = values[el.dataset.field];
+    if (el !== skip) el.value = v;
+    if (el.type === 'range') el.style.setProperty('--p', `${(v / el.max) * 100}%`);
+  });
+  $('presets').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.preset === preset));
+
+  const est = Math.round((values.protein * 4 + values.carbs * 4 + values.fats * 9) / 10) * 10;
+  const off = Math.abs(est - values.calories) > Math.max(50, values.calories * 0.3);
+  $('energyHint').hidden = !off;
+  $('energyHint').innerHTML = off ? `${esc(t('energyHint', est, values.calories))}<br>
+    <button type="button" class="link-btn" data-energy="${Math.min(850, est)}">${esc(t('energyFix', Math.min(850, est)))}</button>` : '';
+}
+
+let targetRun = 0;
+async function runTarget() {
+  const s = state.target, box = $('targetResults'), run = ++targetRun;
+  if (s.data && !s.data.failed) box.classList.add('is-stale'); else box.innerHTML = skeleton(6);
+  const body = { k: POOL };
+  TARGETS.forEach(f => { body[f.api] = s.values[f.field]; });
   try {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    });
-    return await res.json();
+    const data = await api('/api/recommend/target', body);
+    if (run !== targetRun) return;
+    if (!data.success) throw new Error(data.error);
+    s.data = { ref: { ...s.values }, dishes: data.recommendations.map(clean) };
   } catch (err) {
-    console.error(`API POST error on ${endpoint}:`, err);
-    return { success: false, error: err.message };
+    console.error(err);
+    if (run !== targetRun) return;
+    s.data = { failed: true };
   }
+  box.classList.remove('is-stale');
+  renderTarget();
+}
+const runTargetSoon = debounce(runTarget, 220);
+
+function renderTarget() {
+  const s = state.target;
+  if (!s.data) return;
+  if (s.data.failed) { $('targetResults').innerHTML = errorBox(); return; }
+  renderRows($('targetResults'), s, {
+    ...s.data, title: t('targetResults'), sub: t('targetSub'), filters: ['all', 'tKcal', 'tProtein', 'tSodium'],
+  });
 }
 
-async function fetchSystemStatus() {
-  const data = await apiGet('/api/status');
-  if (data && data.status === 'ready') {
-    state.status = data;
-    const statusLabel = document.getElementById('statusLabel');
-    statusLabel.textContent = `${data.dataset_count.toLocaleString()} Recipes · ${(data.model_accuracy * 100).toFixed(1)}% Acc`;
-  }
-}
-
-// ==========================================
-// 7. TAB 1: DISH-TO-DISH SEARCH
-// ==========================================
-function initSearchTab() {
-  const input = document.getElementById('dishSearchInput');
-  const clearBtn = document.getElementById('clearSearchBtn');
-  const searchBtn = document.getElementById('executeSearchBtn');
-
-  searchBtn.addEventListener('click', () => {
-    const query = input.value.trim();
-    if (query) executeDishSearch(query);
+function initTarget() {
+  const s = state.target, form = $('targetForm');
+  const changed = skip => { Object.assign(s, { shown: FIRST, open: null }); syncTargetForm(skip); runTargetSoon(); };
+  form.addEventListener('submit', e => e.preventDefault());
+  form.addEventListener('input', e => {
+    const f = TARGETS.find(x => x.field === e.target.dataset.field);
+    if (!f) return;
+    s.values[f.field] = Math.min(f.max, Math.max(0, Number(e.target.value) || 0));
+    s.preset = null;
+    changed(e.target);
   });
-
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      const query = input.value.trim();
-      if (query) executeDishSearch(query);
-    }
-  });
-
-  clearBtn.addEventListener('click', () => {
-    input.value = '';
-    input.focus();
-  });
-
-  document.querySelectorAll('.discovery-chip[data-dish]').forEach(chip => {
-    chip.addEventListener('click', (e) => {
-      const targetChip = e.target.closest('.discovery-chip') || chip;
-      const dish = targetChip.getAttribute('data-dish');
-      if (dish) {
-        input.value = dish;
-        executeDishSearch(dish);
-      }
-    });
-  });
-
-  initCatalogModal();
-}
-
-// Global state for catalog modal
-let allCatalogDishes = [];
-let selectedModalCategory = '';
-
-async function initCatalogModal() {
-  const modalOverlay = document.getElementById('catalogModalOverlay');
-  const openBtn = document.getElementById('openCatalogModalBtn');
-  const closeBtn = document.getElementById('closeCatalogModalBtn');
-  const dismissBtn = document.getElementById('modalDismissBtn');
-  const searchInput = document.getElementById('modalDishSearchInput');
-
-  if (!modalOverlay || !openBtn) return;
-
-  const openModal = async () => {
-    modalOverlay.style.display = 'flex';
-    document.body.style.overflow = 'hidden';
-    if (allCatalogDishes.length === 0) {
-      await loadAllCatalogDishes();
+  form.addEventListener('change', () => syncTargetForm());
+  form.addEventListener('click', e => {
+    const el = e.target.closest('[data-preset],[data-energy]');
+    if (!el) return;
+    if (el.dataset.preset) {
+      const p = PRESETS[el.dataset.preset];
+      Object.assign(s, { values: { ...p.values }, preset: el.dataset.preset, filter: p.filter });
     } else {
-      renderModalDishes();
+      s.values.calories = Number(el.dataset.energy);
+      s.preset = null;
+      $('t-calories').focus({ preventScroll: true });
     }
-    if (searchInput) {
-      searchInput.value = '';
-      searchInput.focus();
-    }
-  };
-
-  const closeModal = () => {
-    modalOverlay.style.display = 'none';
-    document.body.style.overflow = '';
-  };
-
-  openBtn.addEventListener('click', openModal);
-  if (closeBtn) closeBtn.addEventListener('click', closeModal);
-  if (dismissBtn) dismissBtn.addEventListener('click', closeModal);
-
-  modalOverlay.addEventListener('click', (e) => {
-    if (e.target === modalOverlay) closeModal();
+    changed();
   });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modalOverlay.style.display === 'flex') {
-      closeModal();
-    }
-  });
-
-  if (searchInput) {
-    searchInput.addEventListener('input', () => {
-      renderModalDishes();
-    });
-  }
+  wireRows($('targetResults'), s, renderTarget, runTarget);
 }
 
-async function loadAllCatalogDishes() {
-  const grid = document.getElementById('modalDishesGrid');
-  if (grid) grid.innerHTML = '<div style="grid-column: 1 / -1; padding: 2.5rem; text-align: center; color: var(--text-muted); font-size: 0.9rem;">Loading recipe database...</div>';
+// ---------------------------------------------------------------- View: grade
 
-  const [dishRes, clusterRes] = await Promise.all([
-    apiGet('/api/dishes?limit=1200'),
-    apiGet('/api/clusters')
-  ]);
-
-  if (dishRes && dishRes.dishes) {
-    allCatalogDishes = dishRes.dishes;
-  }
-
-  // Populate category filter pills
-  const pillsContainer = document.getElementById('modalCategoryFilterPills');
-  if (pillsContainer && clusterRes && clusterRes.clusters) {
-    pillsContainer.innerHTML = '<button class="modal-cat-pill active" data-cat="">All Categories</button>';
-    clusterRes.clusters.forEach(c => {
-      const cleanName = c.name.replace(/^[^\w\s]+/, '').trim();
-      const btn = document.createElement('button');
-      btn.className = 'modal-cat-pill';
-      btn.setAttribute('data-cat', c.name);
-      btn.textContent = cleanName;
-      btn.addEventListener('click', () => {
-        pillsContainer.querySelectorAll('.modal-cat-pill').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        selectedModalCategory = c.name;
-        renderModalDishes();
-      });
-      pillsContainer.appendChild(btn);
-    });
-
-    pillsContainer.querySelector('.modal-cat-pill[data-cat=""]').addEventListener('click', (e) => {
-      pillsContainer.querySelectorAll('.modal-cat-pill').forEach(p => p.classList.remove('active'));
-      e.target.classList.add('active');
-      selectedModalCategory = '';
-      renderModalDishes();
-    });
-  }
-
-  renderModalDishes();
+function renderGradeForm() {
+  const s = state.grade;
+  $('samples').innerHTML = chips(Object.entries(t('samples')), s.sample, 'sample');
+  $('gradeFields').innerHTML = GRADE_FIELDS.map(f => {
+    const n = NUTRIENTS.find(x => x.field === f.field);
+    return `<div><label for="g-${f.field}">${t(n.key)}</label>
+      <span class="unit-input"><input type="number" inputmode="decimal" id="g-${f.field}" data-field="${f.field}" min="0" step="${f.step}" value="${s.values[f.field]}"><span>${n.unit}</span></span></div>`;
+  }).join('');
 }
 
-function renderModalDishes() {
-  const grid = document.getElementById('modalDishesGrid');
-  const countText = document.getElementById('modalItemCountText');
-  const searchInput = document.getElementById('modalDishSearchInput');
-  const modalOverlay = document.getElementById('catalogModalOverlay');
-
-  if (!grid) return;
-
-  const query = (searchInput?.value || '').toLowerCase().trim();
-  const filtered = allCatalogDishes.filter(d => {
-    const matchesQuery = !query || d.name.toLowerCase().includes(query);
-    const matchesCat = !selectedModalCategory || d.category === selectedModalCategory;
-    return matchesQuery && matchesCat;
-  });
-
-  if (countText) {
-    countText.textContent = state.lang === 'th'
-      ? `แสดง ${filtered.length.toLocaleString()} จาก ${allCatalogDishes.length.toLocaleString()} รายการ`
-      : `Showing ${filtered.length.toLocaleString()} of ${allCatalogDishes.length.toLocaleString()} dishes`;
+let gradeRun = 0;
+async function runGrade() {
+  const s = state.grade, run = ++gradeRun;
+  const body = {};
+  GRADE_FIELDS.forEach(f => { body[f.api] = s.values[f.field]; });
+  if (!s.data) $('gradeResult').innerHTML = skeleton(4);
+  try {
+    const data = await api('/api/grade/predict', body);
+    if (run !== gradeRun) return;
+    s.data = { ...data, values: { ...s.values } };
+  } catch (err) {
+    console.error(err);
+    if (run !== gradeRun) return;
+    s.data = { failed: true };
   }
+  renderGrade();
+}
+const runGradeSoon = debounce(runGrade, 250);
 
-  if (filtered.length === 0) {
-    grid.innerHTML = '<div style="grid-column: 1 / -1; padding: 3rem; text-align: center; color: var(--text-dim); font-size: 0.9rem;">No matching dishes found.</div>';
+function renderGrade() {
+  const { data } = state.grade;
+  if (!data) return;
+  if (data.failed) { $('gradeResult').innerHTML = errorBox(); return; }
+  const grade = letter(data.grade);
+  const rule = explain(data.values, grade).rule;
+  const why = explain(data.values, rule);
+  const probs = Object.fromEntries(Object.entries(data.probabilities).map(([k, v]) => [letter(k), v]));
+  $('gradeResult').innerHTML = `<div class="panel">
+    <div class="verdict">${badge(grade, 'grade-lg')}<span><h2>${t('gradeWord')[grade]}</h2><span>${esc(rule === grade ? why.text : t('disagree', rule, grade))}</span></span></div>
+    ${limitsHtml(why)}
+    <h3>${t('sureTitle')}</h3>
+    <div class="probs">${GRADES.map(g => `<div class="prob">${badge(g)}
+      <span class="prob-bar" aria-hidden="true"><i style="--w:${(probs[g] || 0) * 100}%"></i></span><span class="num">${Math.round((probs[g] || 0) * 100)}%</span></div>`).join('')}</div>
+    <p class="fine">${t('energyFrom', fmt(data.estimated_calories))}</p>
+  </div>`;
+}
+
+function initGrade() {
+  const s = state.grade, form = $('gradeForm');
+  form.addEventListener('submit', e => e.preventDefault());
+  form.addEventListener('input', e => {
+    if (!e.target.dataset.field) return;
+    s.values[e.target.dataset.field] = Math.max(0, Number(e.target.value) || 0);
+    s.sample = null;
+    $('samples').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
+    runGradeSoon();
+  });
+  form.addEventListener('click', e => {
+    const id = e.target.closest('[data-sample]')?.dataset.sample;
+    if (!id) return;
+    Object.assign(s, { values: { ...SAMPLES[id] }, sample: id });
+    renderGradeForm();
+    $('samples').querySelector(`[data-sample="${id}"]`).focus({ preventScroll: true });
+    runGrade();
+  });
+  $('gradeResult').addEventListener('click', e => { if (e.target.closest('[data-retry]')) runGrade(); });
+}
+
+// ---------------------------------------------------------------- View: all dishes
+
+const COLUMNS = [
+  { id: 'grade', cls: 'c-grade' }, { id: 'name', key: 'dish' }, { id: 'calories', key: 'kcal', unit: 'kcal' }, { id: 'protein', unit: 'g' },
+  { id: 'carbs', unit: 'g', cls: 'opt' }, { id: 'fats', unit: 'g', cls: 'opt' }, { id: 'sugar', unit: 'g', cls: 'opt' },
+  { id: 'sodium', unit: 'mg', cls: 'opt' }, { id: 'health_score', key: 'nrf', cls: 'opt' },
+];
+
+async function renderAll() {
+  const s = state.all, box = $('allTable');
+  let dishes, groups;
+  if (!box.childElementCount) box.innerHTML = skeleton(8);
+  try { [dishes, groups] = await Promise.all([loadDishes(), loadGroups()]); }
+  catch (err) { console.error(err); box.innerHTML = errorBox(); return; }
+
+  $('gradeFilter').innerHTML = chips([['', t('allGrades')], ...GRADES.map(g => [g, g])], s.grade, 'grade');
+  $('groupFilter').innerHTML = `<option value="">${t('allGroups')}</option>` +
+    groups.clusters.map(c => `<option value="${c.id}" ${String(c.id) === s.group ? 'selected' : ''}>${groupName(c)} (${c.count})</option>`).join('');
+
+  const hits = searchDishes(dishes, s.q)
+    .filter(d => (!s.grade || letter(d.grade) === s.grade) && (!s.group || String(groups.byDish.get(d.name)) === s.group));
+  // While searching, keep best matches first until a column is chosen.
+  if (!(s.q && s.sort === 'name' && s.dir === 1)) {
+    hits.sort((a, b) => s.dir * (typeof a[s.sort] === 'string' ? a[s.sort].localeCompare(b[s.sort]) : a[s.sort] - b[s.sort]));
+  }
+  if (!hits.length) {
+    box.innerHTML = `<div class="empty"><h2>${t('noDish')}</h2><p>${t('noDishFix')}</p><button type="button" class="btn btn-quiet" data-clear>${t('clearFilters')}</button></div>`;
     return;
   }
+  const from = s.page * PAGE, rows = hits.slice(from, from + PAGE);
+  box.innerHTML = `<table class="table">
+    <thead><tr>${COLUMNS.map(c => `<th scope="col" class="${c.cls || ''}" ${s.sort === c.id ? `aria-sort="${s.dir > 0 ? 'ascending' : 'descending'}"` : ''}>
+      <button type="button" class="sort" data-sort="${c.id}">${t(c.key || c.id)}${c.unit ? `<span class="unit"> (${c.unit})</span>` : ''}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4h8L6 9z"/></svg></button></th>`).join('')}</tr></thead>
+    <tbody>${rows.map(d => `<tr><td class="c-grade">${badge(letter(d.grade))}</td><th scope="row"><a href="${dishLink(d.name)}">${esc(d.name)}</a></th>
+      ${COLUMNS.slice(2).map(c => `<td class="${c.cls || ''}">${fmt(d[c.id])}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <div class="pager"><span class="num" role="status">${t('range', from + 1, from + rows.length, hits.length.toLocaleString('en-US'))}</span>
+      <div><button type="button" class="btn btn-quiet" data-page="-1" ${s.page ? '' : 'disabled'}>${t('prev')}</button>
+      <button type="button" class="btn btn-quiet" data-page="1" ${from + PAGE < hits.length ? '' : 'disabled'}>${t('next')}</button></div></div>`;
+}
 
-  grid.innerHTML = '';
-  filtered.forEach(dish => {
-    const card = document.createElement('div');
-    card.className = 'modal-dish-item';
-
-    const gradeClass = getGradeClass(dish.grade);
-    const cleanCat = dish.category ? dish.category.replace(/^[^\w\s]+/, '').trim() : 'Balanced Recipe';
-
-    card.innerHTML = `
-      <div class="modal-dish-top">
-        <div>
-          <h5 class="modal-dish-name">${escapeHtml(dish.name)}</h5>
-          <span class="modal-dish-cat">${escapeHtml(cleanCat)}</span>
-        </div>
-        <span class="clinical-grade-badge ${gradeClass}">${escapeHtml(dish.grade)}</span>
-      </div>
-      <div class="modal-dish-meta">
-        <span>NRF 5.3: <strong class="text-emerald font-numeric">${dish.health_score}</strong></span>
-        <span><strong>${dish.calories}</strong> kcal · <strong>${dish.protein}g</strong> prot</span>
-      </div>
-    `;
-
-    card.addEventListener('click', () => {
-      if (modalOverlay) modalOverlay.style.display = 'none';
-      document.body.style.overflow = '';
-
-      const searchInput = document.getElementById('dishSearchInput');
-      if (searchInput) searchInput.value = dish.name;
-      executeDishSearch(dish.name);
-
-      const resultsSection = document.getElementById('searchResultsSection');
-      if (resultsSection) {
-        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
-
-    grid.appendChild(card);
+function initAll() {
+  const s = state.all, box = $('allTable');
+  $('allSearch').addEventListener('input', debounce(e => { s.q = e.target.value; s.page = 0; renderAll(); }, 120));
+  $('gradeFilter').addEventListener('click', async e => {
+    const chip = e.target.closest('[data-grade]');
+    if (!chip) return;
+    s.grade = chip.dataset.grade; s.page = 0;
+    await renderAll();
+    $('gradeFilter').querySelector(`[data-grade="${s.grade}"]`)?.focus();
   });
-}
-
-async function executeDishSearch(dishName) {
-  const topK = document.getElementById('searchTopKSelect').value || 5;
-  const resultsContainer = document.getElementById('searchResultsSection');
-
-  const res = await apiGet(`/api/recommend/dish?name=${encodeURIComponent(dishName)}&k=${topK}`);
-  if (!res.success) {
-    alert(res.error || 'Dish not found in database');
-    return;
-  }
-
-  resultsContainer.style.display = 'grid';
-  renderTargetDish(res.target_dish);
-  renderRecommendations(res.recommendations, 'recommendationsCardsGrid', 'recsCountBubble');
-  renderRadarChart(res.target_dish, res.recommendations);
-
-  resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function renderTargetDish(dish) {
-  document.getElementById('targetDishTitle').textContent = dish.name;
-  document.getElementById('targetHealthScore').textContent = dish.health_score;
-  document.getElementById('targetCalories').textContent = `${dish.calories} kcal`;
-  document.getElementById('targetProtein').textContent = `${dish.protein} g`;
-  document.getElementById('targetCarbs').textContent = `${dish.carbs} g`;
-  document.getElementById('targetFats').textContent = `${dish.fats} g`;
-
-  const gradeBadge = document.getElementById('targetDishGrade');
-  gradeBadge.textContent = dish.grade;
-  gradeBadge.className = 'clinical-grade-badge ' + getGradeClass(dish.grade);
-
-  // Update Macro Calorie Ratio Stacked Bar
-  const protCal = (dish.protein || 0) * 4;
-  const carbCal = (dish.carbs || 0) * 4;
-  const fatCal = (dish.fats || 0) * 9;
-  const totalCal = Math.max(1, protCal + carbCal + fatCal);
-
-  const pctProt = Math.round((protCal / totalCal) * 100);
-  const pctCarb = Math.round((carbCal / totalCal) * 100);
-  const pctFat = Math.max(0, 100 - pctProt - pctCarb);
-
-  const bar = document.getElementById('targetMacroBar');
-  if (bar) {
-    bar.innerHTML = `
-      <div class="macro-seg seg-protein" style="width: ${pctProt}%;" title="Protein: ${pctProt}% (${dish.protein}g)"></div>
-      <div class="macro-seg seg-carbs" style="width: ${pctCarb}%;" title="Carbs: ${pctCarb}% (${dish.carbs}g)"></div>
-      <div class="macro-seg seg-fats" style="width: ${pctFat}%;" title="Fats: ${pctFat}% (${dish.fats}g)"></div>
-    `;
-  }
-}
-
-function renderRecommendations(recs, gridId, countId) {
-  const grid = document.getElementById(gridId);
-  const countBubble = document.getElementById(countId);
-
-  if (countBubble) countBubble.textContent = recs.length;
-  grid.innerHTML = '';
-
-  recs.forEach(dish => {
-    const card = document.createElement('div');
-    card.className = 'candidate-match-card';
-
-    const gradeClass = getGradeClass(dish.grade);
-    const matchPct = dish.match_pct || 0;
-
-    let tagBadgesHtml = '';
-    if (dish.tags?.high_protein) tagBadgesHtml += `<span class="badge-tag badge-high-protein">High Protein</span>`;
-    if (dish.tags?.low_carb) tagBadgesHtml += `<span class="badge-tag badge-low-carb">Low Carb</span>`;
-    if (dish.tags?.low_calorie) tagBadgesHtml += `<span class="badge-tag badge-low-calorie">Low Calorie</span>`;
-
-    const cleanCategory = dish.category ? dish.category.replace(/^[^\w\s]+/, '').trim() : 'Balanced Recipe';
-
-    // Calorie split
-    const pCal = (dish.protein || 0) * 4;
-    const cCal = (dish.carbs || 0) * 4;
-    const fCal = (dish.fats || 0) * 9;
-    const tCal = Math.max(1, pCal + cCal + fCal);
-    const pPct = Math.round((pCal / tCal) * 100);
-    const cPct = Math.round((cCal / tCal) * 100);
-    const fPct = Math.max(0, 100 - pPct - cPct);
-
-    card.innerHTML = `
-      <div class="card-upper-row">
-        <div>
-          <h4 class="candidate-name">${escapeHtml(dish.name)}</h4>
-          <span class="candidate-cluster">${escapeHtml(cleanCategory)}</span>
-        </div>
-        <span class="clinical-grade-badge ${gradeClass}">${escapeHtml(dish.grade)}</span>
-      </div>
-
-      <div class="similarity-bar-wrap">
-        <div class="bar-meta-row">
-          <span>Nutritional Match</span>
-          <span class="font-numeric text-emerald">${matchPct.toFixed(1)}%</span>
-        </div>
-        <div class="bar-track">
-          <div class="bar-progress" style="width: ${Math.min(100, Math.max(6, matchPct))}%;"></div>
-        </div>
-      </div>
-
-      <div class="nutrients-inline-grid">
-        <div>
-          <div class="nutri-lbl">NRF 5.3</div>
-          <div class="nutri-num text-emerald">${dish.health_score}</div>
-        </div>
-        <div>
-          <div class="nutri-lbl">Calories</div>
-          <div class="nutri-num">${dish.calories}</div>
-        </div>
-        <div>
-          <div class="nutri-lbl">Protein</div>
-          <div class="nutri-num">${dish.protein}g</div>
-        </div>
-        <div>
-          <div class="nutri-lbl">Carb/Fat</div>
-          <div class="nutri-num">${dish.carbs}g / ${dish.fats}g</div>
-        </div>
-      </div>
-
-      <div class="stacked-macro-bar" style="height: 6px;">
-        <div class="macro-seg seg-protein" style="width: ${pPct}%;" title="Protein: ${pPct}%"></div>
-        <div class="macro-seg seg-carbs" style="width: ${cPct}%;" title="Carbs: ${cPct}%"></div>
-        <div class="macro-seg seg-fats" style="width: ${fPct}%;" title="Fats: ${fPct}%"></div>
-      </div>
-
-      <div class="candidate-actions-row">
-        <div class="clinical-tags-row">
-          ${tagBadgesHtml}
-        </div>
-        <button class="btn-chain-search" title="Inspect this recipe as baseline">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span>Explore</span>
-        </button>
-      </div>
-    `;
-
-    // Chain search button click
-    const exploreBtn = card.querySelector('.btn-chain-search');
-    if (exploreBtn) {
-      exploreBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const input = document.getElementById('dishSearchInput');
-        if (input) input.value = dish.name;
-        executeDishSearch(dish.name);
-      });
+  $('groupFilter').addEventListener('change', e => { s.group = e.target.value; s.page = 0; renderAll(); });
+  box.addEventListener('click', async e => {
+    const el = e.target.closest('[data-sort],[data-page],[data-clear],[data-retry]');
+    if (!el) {
+      const link = !e.target.closest('a') && e.target.closest('tbody tr')?.querySelector('a');
+      if (link) location.hash = link.getAttribute('href');
+      return;
     }
-
-    grid.appendChild(card);
+    const { sort, page } = el.dataset;
+    if (sort) {
+      // Numbers start high to low; names and grades start A to Z.
+      s.dir = s.sort === sort ? -s.dir : ['name', 'grade'].includes(sort) ? 1 : -1;
+      s.sort = sort; s.page = 0;
+    }
+    if (page) s.page += Number(page);
+    if (el.hasAttribute('data-clear')) { Object.assign(s, { q: '', grade: '', group: '', page: 0 }); $('allSearch').value = ''; }
+    await renderAll();
+    if (sort) box.querySelector(`[data-sort="${sort}"]`)?.focus({ preventScroll: true });
+    if (page) { $('view-all').scrollIntoView(); box.querySelector('tbody a')?.focus({ preventScroll: true }); }
   });
 }
 
-function renderRadarChart(targetDish, recs) {
-  const canvas = document.getElementById('dishRadarChart');
-  if (!canvas) return;
+// ---------------------------------------------------------------- View: about
 
-  if (state.radarChart) {
-    state.radarChart.destroy();
-  }
+const MAP = { w: 760, h: 520, x: [-3, 8], y: [-5.5, 5.5] };
+const mapX = v => ((v - MAP.x[0]) / (MAP.x[1] - MAP.x[0])) * MAP.w;
+const mapY = v => MAP.h - ((v - MAP.y[0]) / (MAP.y[1] - MAP.y[0])) * MAP.h;
+let mapDots = [];
 
-  const labels = ['Protein %DV', 'Fibre %DV', 'Vit C %DV', 'Calcium %DV', 'Iron %DV', 'Sugar %DV', 'Fat %DV', 'Sodium %DV'];
+async function renderAbout() {
+  const box = $('aboutBody');
+  if (!box.childElementCount) box.innerHTML = skeleton(6);
+  let groups, ev;
+  try { [groups, ev] = await Promise.all([loadGroups(), once('eval', () => api('/api/evaluation'))]); }
+  catch (err) { console.error(err); box.innerHTML = errorBox(); return; }
 
-  const computeDvProfile = (d) => [
-    Math.min(150, (d.protein / 50) * 100),
-    Math.min(150, (d.fibre / 28) * 100),
-    Math.min(150, ((d.vitamin_c || 0) / 90) * 100),
-    Math.min(150, ((d.calcium || 0) / 1300) * 100),
-    Math.min(150, ((d.iron || 0) / 18) * 100),
-    Math.min(150, (d.sugar / 50) * 100),
-    Math.min(150, (d.fats / 78) * 100),
-    Math.min(150, (d.sodium / 2300) * 100)
-  ];
+  state.about.group ??= groups.clusters[0].id;
+  const inside = p => p.x >= MAP.x[0] && p.x <= MAP.x[1] && p.y >= MAP.y[0] && p.y <= MAP.y[1];
+  mapDots = groups.points.filter(inside);
+  const { labels, matrix } = ev.confusion_matrix;
+  const right = matrix.reduce((sum, row, i) => sum + row[i], 0);
+  const strongest = ev.feature_importances[0].importance;
+  const field = f => NUTRIENTS.find(n => f.toLowerCase().startsWith({ kcal: 'calories', sugar: 'free sugar', carbs: 'carbohydrates' }[n.key] || n.key));
 
-  const datasets = [
-    {
-      label: `Reference: ${targetDish.name}`,
-      data: computeDvProfile(targetDish),
-      backgroundColor: 'rgba(59, 130, 246, 0.18)',
-      borderColor: '#3b82f6',
-      borderWidth: 2,
-      pointBackgroundColor: '#3b82f6',
-      pointRadius: 3
-    }
-  ];
-
-  if (recs && recs.length > 0) {
-    const topRec = recs[0];
-    datasets.push({
-      label: `Top Match: ${topRec.name}`,
-      data: computeDvProfile(topRec),
-      backgroundColor: 'rgba(22, 163, 74, 0.22)',
-      borderColor: '#16a34a',
-      borderWidth: 2,
-      pointBackgroundColor: '#16a34a',
-      pointRadius: 3
-    });
-  }
-
-  const isDark = state.theme === 'dark';
-  const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)';
-  const textColor = isDark ? '#94a3b8' : '#475569';
-
-  state.radarChart = new Chart(canvas, {
-    type: 'radar',
-    data: { labels, datasets },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: {
-        r: {
-          grid: { color: gridColor },
-          angleLines: { color: gridColor },
-          pointLabels: { color: textColor, font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' } },
-          ticks: { display: false, max: 150 }
-        }
-      },
-      plugins: {
-        legend: {
-          labels: { color: textColor, font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' } }
-        }
-      }
-    }
-  });
+  box.innerHTML = `
+    <section>
+      <h2>${t('mapTitle')}</h2><p>${t('mapLead')}</p>
+      <div class="map-layout">
+        <div class="groups">${groups.clusters.map(c => `<button type="button" data-group="${c.id}">${groupName(c)}
+          <small class="num">${t('groupStat', c.count, fmt(c.avg_nutrients.calories))}</small></button>`).join('')}</div>
+        <div><div class="map" id="map">
+          <svg viewBox="0 0 ${MAP.w} ${MAP.h}" role="img" aria-label="${t('mapAlt')}">
+            <line x1="0" x2="${MAP.w}" y1="${mapY(0)}" y2="${mapY(0)}"/><line y1="0" y2="${MAP.h}" x1="${mapX(0)}" x2="${mapX(0)}"/>
+            <g>${mapDots.map((p, i) => `<circle data-i="${i}" cx="${mapX(p.x).toFixed(1)}" cy="${mapY(p.y).toFixed(1)}" r="4.5"/>`).join('')}</g>
+          </svg><div class="map-tip" hidden></div></div>
+          <p class="fine">${t('mapOut', groups.points.length - mapDots.length)}</p></div>
+      </div>
+    </section>
+    <div class="two">
+      <section>
+        <h2>${t('accTitle')}</h2><p>${t('accLead', right, ev.test_sample_count, (ev.accuracy * 100).toFixed(1))}</p>
+        <table class="cm"><thead><tr><td style="background:none"></td>${labels.map(l => `<th scope="col">${t('predicted', letter(l))}</th>`).join('')}</tr></thead>
+          <tbody>${matrix.map((row, i) => `<tr><th scope="row">${t('actual', letter(labels[i]))}</th>${row.map((v, j) => `<td class="${i === j ? 'hit' : ''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
+        <p class="fine">${t('accF1', ev.macro_f1.toFixed(3))}</p>
+      </section>
+      <section>
+        <h2>${t('weightTitle')}</h2><p>${t('weightLead')}</p>
+        <ul class="weights">${ev.feature_importances.map(f => `<li><span>${field(f.feature) ? t(field(f.feature).key) : esc(f.feature)}</span>
+          <span class="prob-bar" aria-hidden="true"><i style="--w:${(f.importance / strongest) * 100}%"></i></span><span class="num">${Math.round(f.importance * 100)}%</span></li>`).join('')}</ul>
+      </section>
+    </div>`;
+  highlightGroup();
 }
 
-// ==========================================
-// 8. TAB 2: TARGET GOALS OPTIMIZER
-// ==========================================
-function initTargetTab() {
-  const sliders = [
-    { id: 'targetCaloriesInput', valId: 'valCalories' },
-    { id: 'targetProteinInput', valId: 'valProtein' },
-    { id: 'targetCarbsInput', valId: 'valCarbs' },
-    { id: 'targetFatsInput', valId: 'valFats' },
-    { id: 'targetSugarInput', valId: 'valSugar' },
-    { id: 'targetSodiumInput', valId: 'valSodium' }
-  ];
-
-  sliders.forEach(s => {
-    const input = document.getElementById(s.id);
-    const valSpan = document.getElementById(s.valId);
-    input.addEventListener('input', () => {
-      valSpan.textContent = input.value;
-      updateTargetCalorieEstimate();
-    });
+function highlightGroup() {
+  const id = state.about.group, g = $('map')?.querySelector('g');
+  if (!g) return;
+  $('aboutBody').querySelectorAll('[data-group]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.group) === id));
+  const on = [];
+  g.querySelectorAll('circle').forEach(c => {
+    const match = mapDots[c.dataset.i].cluster_id === id;
+    c.classList.toggle('on', match);
+    if (match) on.push(c);
   });
+  g.append(...on); // draw the chosen group on top
+}
 
-  const presets = {
-    'clean-bulk': { cal: 350, prot: 35, carb: 25, fat: 8, sugar: 3, sod: 350 },
-    'keto': { cal: 300, prot: 25, carb: 5, fat: 22, sugar: 1, sod: 400 },
-    'weight-loss': { cal: 130, prot: 16, carb: 8, fat: 2, sugar: 1, sod: 200 },
-    'low-sodium': { cal: 180, prot: 12, carb: 25, fat: 5, sugar: 2, sod: 80 }
+function initAbout() {
+  const box = $('aboutBody');
+  let hot = null;
+  const clear = () => { hot?.classList.remove('hot'); hot = null; const tip = box.querySelector('.map-tip'); if (tip) tip.hidden = true; };
+
+  const point = e => {
+    const svg = e.target.closest?.('.map svg');
+    if (!svg) return clear();
+    const r = svg.getBoundingClientRect(), k = MAP.w / r.width;
+    const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+    let best = -1, near = (18 * k) ** 2;
+    mapDots.forEach((p, i) => { const d = (mapX(p.x) - x) ** 2 + (mapY(p.y) - y) ** 2; if (d < near) { near = d; best = i; } });
+    if (best < 0) return clear();
+    if (hot?.dataset.i === String(best)) return;
+    clear();
+    hot = svg.querySelector(`circle[data-i="${best}"]`);
+    hot.classList.add('hot');
+    const p = mapDots[best], tip = box.querySelector('.map-tip');
+    tip.innerHTML = `<b>${esc(p.name)}</b>${t('gradeIs', letter(p.grade))}, ${fmt(p.calories)} kcal`;
+    tip.hidden = false;
+    const px = mapX(p.x) / k, py = mapY(p.y) / k;
+    tip.style.left = `${Math.min(Math.max(0, px - tip.offsetWidth / 2), r.width - tip.offsetWidth)}px`;
+    tip.style.top = `${py > tip.offsetHeight + 16 ? py - tip.offsetHeight - 12 : py + 14}px`;
   };
 
-  document.querySelectorAll('.clinical-preset-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const targetBtn = e.target.closest('.clinical-preset-btn') || btn;
-      document.querySelectorAll('.clinical-preset-btn').forEach(b => b.classList.remove('active'));
-      targetBtn.classList.add('active');
-
-      const g = presets[targetBtn.getAttribute('data-goal')];
-      if (!g) return;
-
-      document.getElementById('targetCaloriesInput').value = g.cal;
-      document.getElementById('valCalories').textContent = g.cal;
-      document.getElementById('targetProteinInput').value = g.prot;
-      document.getElementById('valProtein').textContent = g.prot;
-      document.getElementById('targetCarbsInput').value = g.carb;
-      document.getElementById('valCarbs').textContent = g.carb;
-      document.getElementById('targetFatsInput').value = g.fat;
-      document.getElementById('valFats').textContent = g.fat;
-      document.getElementById('targetSugarInput').value = g.sugar;
-      document.getElementById('valSugar').textContent = g.sugar;
-      document.getElementById('targetSodiumInput').value = g.sod;
-      document.getElementById('valSodium').textContent = g.sod;
-
-      updateTargetCalorieEstimate();
-      executeTargetSearch();
-    });
-  });
-
-  document.getElementById('executeTargetSearchBtn').addEventListener('click', executeTargetSearch);
-  updateTargetCalorieEstimate();
-}
-
-function updateTargetCalorieEstimate() {
-  const prot = parseFloat(document.getElementById('targetProteinInput')?.value || 0);
-  const carb = parseFloat(document.getElementById('targetCarbsInput')?.value || 0);
-  const fat = parseFloat(document.getElementById('targetFatsInput')?.value || 0);
-  const estimated = Math.round(prot * 4 + carb * 4 + fat * 9);
-
-  const hintEl = document.getElementById('targetMacroHintText');
-  if (hintEl) {
-    hintEl.textContent = state.lang === 'th'
-      ? `การประมาณการพลังงาน: ~${estimated} kcal (คำนวณจาก Atwater Factor: โปรตีน×4 + คาร์บ×4 + ไขมัน×9)`
-      : `Macro Energy Estimate: ~${estimated} kcal based on Atwater split (Protein×4 + Carbs×4 + Fats×9).`;
-  }
-}
-
-async function executeTargetSearch() {
-  const targetData = {
-    Calories: parseFloat(document.getElementById('targetCaloriesInput').value),
-    Protein: parseFloat(document.getElementById('targetProteinInput').value),
-    Carbohydrates: parseFloat(document.getElementById('targetCarbsInput').value),
-    Fats: parseFloat(document.getElementById('targetFatsInput').value),
-    'Free Sugar': parseFloat(document.getElementById('targetSugarInput').value),
-    Sodium: parseFloat(document.getElementById('targetSodiumInput').value),
-    k: 6
-  };
-
-  const resultsSection = document.getElementById('targetResultsSection');
-  const res = await apiPost('/api/recommend/target', targetData);
-
-  if (!res.success) {
-    alert(res.error || 'Optimization solver failed');
-    return;
-  }
-
-  resultsSection.style.display = 'block';
-  renderRecommendations(res.recommendations, 'targetCardsGrid', 'targetCountBubble');
-  resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-// ==========================================
-// 9. TAB 3: NUTRI-GRADE AI CLASSIFIER
-// ==========================================
-function initGradeTab() {
-  const sugarInput = document.getElementById('gradeSugarInput');
-  const fatInput = document.getElementById('gradeFatInput');
-  const sodiumInput = document.getElementById('gradeSodiumInput');
-  const proteinInput = document.getElementById('gradeProteinInput');
-  const carbInput = document.getElementById('gradeCarbInput');
-  const fiberInput = document.getElementById('gradeFiberInput');
-
-  document.getElementById('presetHealthy').addEventListener('click', () => {
-    sugarInput.value = '1.5'; fatInput.value = '3.0'; sodiumInput.value = '120';
-    proteinInput.value = '22.0'; carbInput.value = '8.0'; fiberInput.value = '4.0';
-    executeGradePrediction();
-  });
-
-  document.getElementById('presetModerate').addEventListener('click', () => {
-    sugarInput.value = '8.0'; fatInput.value = '12.0'; sodiumInput.value = '450';
-    proteinInput.value = '12.0'; carbInput.value = '25.0'; fiberInput.value = '2.5';
-    executeGradePrediction();
-  });
-
-  document.getElementById('presetSweet').addEventListener('click', () => {
-    sugarInput.value = '28.0'; fatInput.value = '14.0'; sodiumInput.value = '90';
-    proteinInput.value = '4.0'; carbInput.value = '55.0'; fiberInput.value = '0.5';
-    executeGradePrediction();
-  });
-
-  document.getElementById('presetFatty').addEventListener('click', () => {
-    sugarInput.value = '2.0'; fatInput.value = '32.0'; sodiumInput.value = '750';
-    proteinInput.value = '18.0'; carbInput.value = '10.0'; fiberInput.value = '1.0';
-    executeGradePrediction();
-  });
-
-  document.getElementById('executeGradePredictBtn').addEventListener('click', executeGradePrediction);
-}
-
-async function executeGradePrediction() {
-  const payload = {
-    sugar: parseFloat(document.getElementById('gradeSugarInput').value || 0),
-    fat: parseFloat(document.getElementById('gradeFatInput').value || 0),
-    sodium: parseFloat(document.getElementById('gradeSodiumInput').value || 0),
-    protein: parseFloat(document.getElementById('gradeProteinInput').value || 0),
-    carb: parseFloat(document.getElementById('gradeCarbInput').value || 0),
-    fiber: parseFloat(document.getElementById('gradeFiberInput').value || 0)
-  };
-
-  const res = await apiPost('/api/grade/predict', payload);
-  if (!res.success) {
-    alert(res.error || 'Prediction calculation failed');
-    return;
-  }
-
-  document.getElementById('gradePlaceholder').style.display = 'none';
-  document.getElementById('gradeActiveDisplay').style.display = 'block';
-
-  const gradeCircle = document.getElementById('gradeCircle');
-  const gradeTitle = document.getElementById('gradeTitle');
-  const gradeConfidencePill = document.getElementById('gradeConfidencePill');
-  const atwaterDesc = document.getElementById('atwaterDesc');
-  const adviceText = document.getElementById('adviceText');
-
-  const gradeLetter = res.grade.charAt(0);
-  gradeCircle.textContent = gradeLetter;
-  gradeCircle.className = 'grade-badge-circle circle-' + gradeLetter.toLowerCase();
-  gradeTitle.textContent = res.grade;
-  gradeConfidencePill.textContent = `Confidence: ${(res.confidence * 100).toFixed(1)}%`;
-
-  atwaterDesc.innerHTML = state.lang === 'th'
-    ? `ความหนาแน่นพลังงานที่คำนวณได้: <strong>${res.estimated_calories} kcal</strong> (สูตร Atwater: ไขมัน×9 + โปรตีน×4 + คาร์บ×4)`
-    : `Calculated caloric density: <strong>${res.estimated_calories} kcal</strong> (Atwater: Fat×9 + Prot×4 + Carb×4).`;
-
-  const probs = res.probabilities || {};
-  const probA = (probs['A (Healthy)'] || 0) * 100;
-  const probB = (probs['B (Moderate)'] || 0) * 100;
-  const probC = (probs['C (Limit)'] || 0) * 100;
-
-  document.getElementById('probBarA').style.width = `${probA}%`;
-  document.getElementById('probPctA').textContent = `${probA.toFixed(1)}%`;
-  document.getElementById('probBarB').style.width = `${probB}%`;
-  document.getElementById('probPctB').textContent = `${probB.toFixed(1)}%`;
-  document.getElementById('probBarC').style.width = `${probC}%`;
-  document.getElementById('probPctC').textContent = `${probC.toFixed(1)}%`;
-
-  if (gradeLetter === 'A') {
-    adviceText.textContent = state.lang === 'th'
-      ? 'เกณฑ์สุขภาพดีเยี่ยม: ปริมาณน้ำตาล ไขมัน และโซเดียมอยู่ในระดับปลอดภัยต่อสุขภาพ เหมาะสำหรับเป็นอาหารจานหลักในทุกวัน'
-      : 'Optimal nutritional profile: Low sugar, balanced lipid profile, and controlled sodium load. Excellent for daily consumption.';
-  } else if (gradeLetter === 'B') {
-    adviceText.textContent = state.lang === 'th'
-      ? 'เกณฑ์สุขภาพระดับปานกลาง: สารอาหารอยู่ในระดับมาตรฐานทั่วไป แนะนำให้ทานร่วมกับอาหารที่มีใยอาหารหรือผักเพิ่มขึ้น'
-      : 'Moderate nutritional balance: Meets general dietary requirements. Pair with high-fiber sides to improve overall balance.';
-  } else {
-    adviceText.textContent = state.lang === 'th'
-      ? 'ควรจำกัดปริมาณ: มีน้ำตาล (>15g), ไขมัน (>20g) หรือโซเดียม (>600mg) เกินเกณฑ์สุขภาพ แนะนำให้แบ่งทานหรือทานเป็นครั้งคราว'
-      : 'Dietary caution: Elevated free sugar (>15g), fats (>20g), or sodium (>600mg). Recommended for occasional or portion-controlled intake.';
-  }
-}
-
-// ==========================================
-// 10. TAB 4: 2D PCA CLUSTERS MAP
-// ==========================================
-function initPcaTab() {}
-
-async function loadPcaClusterData() {
-  const data = await apiGet('/api/clusters');
-  if (!data || !data.clusters) return;
-
-  renderPcaScatterChart(data);
-  renderClusterCards(data.clusters);
-}
-
-function renderPcaScatterChart(data) {
-  const canvas = document.getElementById('pcaScatterChart');
-  if (!canvas) return;
-
-  if (state.pcaChart) state.pcaChart.destroy();
-
-  const clusterDatasets = data.clusters.map(c => {
-    const cleanClusterName = c.name.replace(/^[^\w\s]+/, '').trim();
-    const pts = data.points.filter(p => p.cluster_id === c.id).map(p => ({
-      x: p.x,
-      y: p.y,
-      dishName: p.name,
-      category: cleanClusterName,
-      healthScore: p.health_score,
-      calories: p.calories,
-      protein: p.protein,
-      grade: p.grade
-    }));
-
-    return {
-      label: cleanClusterName,
-      data: pts,
-      backgroundColor: c.color,
-      borderColor: 'transparent',
-      pointRadius: 4,
-      pointHoverRadius: 7
-    };
-  });
-
-  const isDark = state.theme === 'dark';
-  const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.06)';
-  const textColor = isDark ? '#94a3b8' : '#475569';
-
-  state.pcaChart = new Chart(canvas, {
-    type: 'scatter',
-    data: { datasets: clusterDatasets },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: {
-        x: {
-          grid: { color: gridColor },
-          title: { display: true, text: 'Principal Component 1 (Energy & Protein Density)', color: textColor, font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' } }
-        },
-        y: {
-          grid: { color: gridColor },
-          title: { display: true, text: 'Principal Component 2 (Micronutrients & Lipid/Sugar Ratio)', color: textColor, font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' } }
-        }
-      },
-      plugins: {
-        legend: {
-          labels: { color: textColor, font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' } }
-        },
-        tooltip: {
-          callbacks: {
-            label: (ctx) => {
-              const raw = ctx.raw;
-              return `${raw.dishName} | ${raw.calories} kcal | Prot: ${raw.protein}g | NRF: ${raw.healthScore}`;
-            }
-          }
-        }
-      }
-    }
+  let armed = null;
+  box.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') point(e); });
+  box.addEventListener('pointerdown', e => { armed = e.pointerType === 'mouse' ? null : hot?.dataset.i ?? 'none'; });
+  box.addEventListener('mouseleave', clear);
+  box.addEventListener('click', e => {
+    const group = e.target.closest('[data-group]');
+    if (group) { state.about.group = Number(group.dataset.group); return highlightGroup(); }
+    if (e.target.closest('[data-retry]')) return renderAbout();
+    if (!e.target.closest('.map svg')) return;
+    point(e);
+    // On touch the first tap names the dish and a second tap opens it.
+    if (hot && (armed === null || armed === hot.dataset.i)) location.hash = dishLink(mapDots[hot.dataset.i].name);
   });
 }
 
-function renderClusterCards(clusters) {
-  const grid = document.getElementById('clusterStatsGrid');
-  const pillsContainer = document.getElementById('clusterLegendPills');
+// ---------------------------------------------------------------- Shell
 
-  pillsContainer.innerHTML = '';
-  grid.innerHTML = '';
+const VIEWS = {
+  similar: arg => showSimilar(arg),
+  target: () => { renderTargetForm(); if (state.target.data && !state.target.data.failed) renderTarget(); else runTarget(); },
+  grade: () => { renderGradeForm(); if (state.grade.data && !state.grade.data.failed) renderGrade(); else runGrade(); },
+  all: () => renderAll(),
+  about: () => renderAbout(),
+};
 
-  clusters.forEach(c => {
-    const cleanName = c.name.replace(/^[^\w\s]+/, '').trim();
+function route() {
+  const [, name, arg] = location.hash.match(/^#([a-z]+)(?:\/(.*))?$/) || [];
+  if (name === 'main') return; // skip link
+  const view = VIEWS[name] ? name : 'similar';
+  let dish = arg || '';
+  try { dish = decodeURIComponent(dish); } catch { /* keep the raw text */ }
 
-    // Legend Pill
-    const pill = document.createElement('span');
-    pill.className = 'cluster-badge-tag';
-    pill.style.background = `${c.color}1a`;
-    pill.style.borderColor = c.color;
-    pill.style.color = c.color;
-    pill.textContent = `${cleanName} (${c.count})`;
-    pillsContainer.appendChild(pill);
-
-    // Bento Card
-    const card = document.createElement('div');
-    card.className = 'cluster-summary-card';
-    card.style.borderLeft = `3px solid ${c.color}`;
-    card.innerHTML = `
-      <div class="cluster-card-head">
-        <span class="cluster-card-name" style="color: ${c.color};">${escapeHtml(cleanName)}</span>
-        <span class="cluster-card-count">${c.count} recipes</span>
-      </div>
-      <div class="nutrients-inline-grid">
-        <div><div class="nutri-lbl">Avg Cal</div><div class="nutri-num">${c.avg_nutrients.calories}</div></div>
-        <div><div class="nutri-lbl">Avg Prot</div><div class="nutri-num">${c.avg_nutrients.protein}g</div></div>
-        <div><div class="nutri-lbl">Avg Fat</div><div class="nutri-num">${c.avg_nutrients.fats}g</div></div>
-        <div><div class="nutri-lbl">NRF 5.3</div><div class="nutri-num text-emerald">${c.avg_nutrients.health_score}</div></div>
-      </div>
-    `;
-    grid.appendChild(card);
-  });
+  const moved = state.view && (state.view !== view || view === 'similar');
+  const changedView = state.view && state.view !== view;
+  state.view = view;
+  document.querySelectorAll('.view').forEach(el => { el.hidden = el.id !== `view-${view}`; });
+  document.querySelectorAll('#nav a').forEach(a => (a.dataset.view === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  if (moved) window.scrollTo(0, 0);
+  if (changedView) $('main').focus({ preventScroll: true });
+  VIEWS[view](dish);
 }
 
-// ==========================================
-// 11. TAB 5: ML EVALUATION & ANALYTICS
-// ==========================================
-function initEvalTab() {}
-
-async function loadEvaluationData() {
-  const data = await apiGet('/api/evaluation');
-  if (!data || !data.confusion_matrix) return;
-
-  document.getElementById('evalAccuracy').textContent = `${(data.accuracy * 100).toFixed(1)}%`;
-  document.getElementById('evalMacroF1').textContent = data.macro_f1;
-  document.getElementById('evalTestCount').textContent = data.test_sample_count;
-
-  renderConfusionMatrix(data.confusion_matrix);
-  renderFeatureImportanceChart(data.feature_importances);
+function applyLanguage() {
+  document.documentElement.lang = state.lang;
+  document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  $('langBtn').textContent = t('switchLang');
+  $('langBtn').setAttribute('aria-label', t('switchLangLabel'));
+  $('examples').innerHTML = EXAMPLES.map(n => `<a href="${dishLink(n)}">${esc(n.replace(/ \(.*| with .*/, ''))}</a>`).join(' ');
+  labelTheme();
 }
 
-function renderConfusionMatrix(cm) {
-  const container = document.getElementById('cmTableContainer');
-  const labels = cm.labels || ['A (Healthy)', 'B (Moderate)', 'C (Limit)'];
-  const matrix = cm.matrix;
-
-  let tableHtml = `
-    <table class="cm-grid-table">
-      <thead>
-        <tr>
-          <th>Actual \\ Predicted</th>
-          ${labels.map(l => `<th>Pred ${escapeHtml(l.split(' ')[0])}</th>`).join('')}
-        </tr>
-      </thead>
-      <tbody>
-  `;
-
-  for (let i = 0; i < labels.length; i++) {
-    tableHtml += `<tr><th>Actual ${escapeHtml(labels[i].split(' ')[0])}</th>`;
-    for (let j = 0; j < labels.length; j++) {
-      const val = matrix[i] ? matrix[i][j] : 0;
-      const isDiag = (i === j);
-      tableHtml += `<td class="${isDiag ? 'cm-diag' : 'cm-off'}">${val}</td>`;
-    }
-    tableHtml += `</tr>`;
-  }
-  tableHtml += `</tbody></table>`;
-  container.innerHTML = tableHtml;
+function labelTheme() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  $('themeBtn').setAttribute('aria-label', t(dark ? 'toLight' : 'toDark'));
+  $('themeBtn').title = t(dark ? 'toLight' : 'toDark');
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#33123a' : '#45184b';
 }
 
-function renderFeatureImportanceChart(importances) {
-  const canvas = document.getElementById('featureImpChart');
-  if (!canvas) return;
+$('langBtn').addEventListener('click', () => {
+  state.lang = state.lang === 'th' ? 'en' : 'th';
+  store.set('nutrisavor_lang', state.lang);
+  applyLanguage();
+  route();
+});
+$('themeBtn').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  store.set('nutrisavor_theme_v2', next);
+  labelTheme();
+});
 
-  if (state.featImpChart) state.featImpChart.destroy();
+document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => $(b.dataset.jump).scrollIntoView()));
 
-  const labels = importances.map(item => item.feature);
-  const values = importances.map(item => item.importance);
-
-  const isDark = state.theme === 'dark';
-  const textColor = isDark ? '#94a3b8' : '#475569';
-  const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.06)';
-
-  state.featImpChart = new Chart(canvas, {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [{
-        data: values,
-        backgroundColor: '#16a34a',
-        borderRadius: 5
-      }]
-    },
-    options: {
-      indexAxis: 'y',
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: {
-        x: { grid: { color: gridColor }, ticks: { color: textColor, font: { family: 'Plus Jakarta Sans', size: 10 } } },
-        y: { grid: { display: false }, ticks: { color: textColor, font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' } } }
-      },
-      plugins: {
-        legend: { display: false }
-      }
-    }
-  });
-}
-
-// ==========================================
-// 12. TAB 6: DATASET EXPLORER
-// ==========================================
-function initExplorerTab() {
-  const searchInput = document.getElementById('explorerSearchInput');
-  const catFilter = document.getElementById('explorerCategoryFilter');
-  const gradeFilter = document.getElementById('explorerGradeFilter');
-  const prevBtn = document.getElementById('prevPageBtn');
-  const nextBtn = document.getElementById('nextPageBtn');
-
-  searchInput.addEventListener('input', () => {
-    state.explorer.query = searchInput.value;
-    state.explorer.offset = 0;
-    loadExplorerData();
-  });
-
-  catFilter.addEventListener('change', () => {
-    state.explorer.category = catFilter.value;
-    state.explorer.offset = 0;
-    loadExplorerData();
-  });
-
-  gradeFilter.addEventListener('change', () => {
-    state.explorer.grade = gradeFilter.value;
-    state.explorer.offset = 0;
-    loadExplorerData();
-  });
-
-  prevBtn.addEventListener('click', () => {
-    if (state.explorer.offset > 0) {
-      state.explorer.offset -= state.explorer.limit;
-      loadExplorerData();
-    }
-  });
-
-  nextBtn.addEventListener('click', () => {
-    if (state.explorer.offset + state.explorer.limit < state.explorer.total) {
-      state.explorer.offset += state.explorer.limit;
-      loadExplorerData();
-    }
-  });
-}
-
-async function loadExplorerData() {
-  const catFilter = document.getElementById('explorerCategoryFilter');
-  if (catFilter && catFilter.options.length <= 1) {
-    const clusterRes = await apiGet('/api/clusters');
-    if (clusterRes && clusterRes.clusters) {
-      clusterRes.clusters.forEach(c => {
-        const cleanName = c.name.replace(/^[^\w\s]+/, '').trim();
-        const opt = document.createElement('option');
-        opt.value = c.name;
-        opt.textContent = cleanName;
-        catFilter.appendChild(opt);
-      });
-    }
-  }
-
-  const { query, category, grade, offset, limit } = state.explorer;
-  const endpoint = `/api/dishes?q=${encodeURIComponent(query)}&category=${encodeURIComponent(category)}&grade=${encodeURIComponent(grade)}&offset=${offset}&limit=${limit}`;
-
-  const res = await apiGet(endpoint);
-  if (!res || !res.dishes) return;
-
-  state.explorer.total = res.total;
-  renderExplorerTable(res.dishes, res.total, offset, limit);
-}
-
-function renderExplorerTable(dishes, total, offset, limit) {
-  const tbody = document.getElementById('explorerTableBody');
-  const pageInfo = document.getElementById('explorerPageInfo');
-  const prevBtn = document.getElementById('prevPageBtn');
-  const nextBtn = document.getElementById('nextPageBtn');
-
-  tbody.innerHTML = '';
-
-  dishes.forEach((d, idx) => {
-    const tr = document.createElement('tr');
-    const gradeClass = getGradeClass(d.grade);
-    const cleanCat = d.category ? d.category.replace(/^[^\w\s]+/, '').trim() : 'Balanced Recipe';
-
-    tr.innerHTML = `
-      <td class="font-numeric text-dim">${offset + idx + 1}</td>
-      <td><strong>${escapeHtml(d.name)}</strong></td>
-      <td>${escapeHtml(cleanCat)}</td>
-      <td><span class="clinical-grade-badge ${gradeClass}">${escapeHtml(d.grade)}</span></td>
-      <td class="text-emerald font-numeric">${d.health_score}</td>
-      <td class="font-numeric">${d.calories}</td>
-      <td class="font-numeric">${d.protein}</td>
-      <td class="font-numeric">${d.carbs}</td>
-      <td class="font-numeric">${d.fats}</td>
-      <td class="font-numeric">${d.sugar}</td>
-      <td class="font-numeric">${d.sodium}</td>
-    `;
-
-    // Row click selects recipe in similarity tab
-    tr.style.cursor = 'pointer';
-    tr.title = 'Click to compute similarity';
-    tr.addEventListener('click', () => {
-      switchTab('tab-search');
-      const searchInput = document.getElementById('dishSearchInput');
-      if (searchInput) searchInput.value = d.name;
-      executeDishSearch(d.name);
-    });
-
-    tbody.appendChild(tr);
-  });
-
-  const start = total > 0 ? offset + 1 : 0;
-  const end = Math.min(total, offset + limit);
-  pageInfo.textContent = state.lang === 'th'
-    ? `แสดง ${start} - ${end} จาก ${total.toLocaleString()} รายการ`
-    : `Displaying ${start} - ${end} of ${total.toLocaleString()} records`;
-
-  prevBtn.disabled = offset <= 0;
-  nextBtn.disabled = end >= total;
-}
-
-// ==========================================
-// 13. UTILITY HELPERS
-// ==========================================
-function getGradeClass(gradeStr) {
-  if (!gradeStr) return 'grade-b';
-  if (gradeStr.startsWith('A')) return 'grade-a';
-  if (gradeStr.startsWith('C')) return 'grade-c';
-  return 'grade-b';
-}
-
-function escapeHtml(text) {
-  if (typeof text !== 'string') return text;
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
+initSearch();
+initTarget();
+initGrade();
+initAll();
+initAbout();
+applyLanguage();
+window.addEventListener('hashchange', route);
+route();
+loadDishes().catch(() => { /* the search box retries when used */ });

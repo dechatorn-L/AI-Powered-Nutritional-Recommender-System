@@ -1,231 +1,307 @@
-# 🥗 AI-Powered Nutritional Recommender System & Health Intelligence
+# NutriSavor
 
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
-[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.3%2B-orange.svg?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
-[![Status: Production Ready](https://img.shields.io/badge/Status-Production%20Ready-success.svg)](#)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white)](https://www.python.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-f7931e?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-45184b)](LICENSE)
 
-> **ระบบแนะนำอาหารเพื่อสุขภาพและวิเคราะห์โภชนาการอัจฉริยะ**
-> An end-to-end Machine Learning and Nutritional Science platform combining **NRF 5.3 Indexing**, **KNN Euclidean Similarity Search**, **K-Means 2D PCA Clustering**, and **Random Forest Nutri-Grade AI (98.0% Accuracy)** with Atwater energy consistency checking.
+NutriSavor compares 1,014 Indian dishes by their nutrients. Choose a dish to find others with similar values, or set nutrient targets and see which dishes come closest. Every dish has an A, B or C grade, and the interface shows which nutrient decided it.
 
----
+It includes a web interface in Thai and English, a JSON API, a Streamlit dashboard and a Python interface, all using the same engine.
 
-## 🌟 Key Highlights & Core Capabilities
+![Dishes similar to Butter chicken, with its grade explained on the left](assets/screenshots/similar.jpg)
 
-| Capability | Algorithm / Technique | Description |
+**ภาษาไทย:** NutriSavor เทียบสารอาหาร 11 ชนิดของอาหารอินเดีย 1,014 เมนู ใช้หาเมนูที่ใกล้เคียงกับจานที่ชอบหรือใกล้เป้าหมายสารอาหารที่ตั้งไว้ และบอกเหตุผลของเกรด A, B, C ทุกเมนู ติดตั้งแล้วรัน `python server.py --host 127.0.0.1` จากนั้นเปิด <http://localhost:8000> หน้าเว็บเริ่มต้นเป็นภาษาไทย
+
+## Contents
+
+- [Features](#features)
+- [Quick start](#quick-start)
+- [How it works](#how-it-works)
+- [Data](#data)
+- [Evaluation](#evaluation)
+- [Limitations](#limitations)
+- [Python usage](#python-usage)
+- [REST API](#rest-api)
+- [Project structure](#project-structure)
+- [References](#references)
+- [License and author](#license-and-author)
+
+## Features
+
+| Task | What it does | Method |
 |---|---|---|
-| 🔍 **Dish-to-Dish Hybrid Recommender** | KNN on 11-D StandardScaler Space | Finds healthiest and closest nutritional alternatives for any selected dish with percentage match scores. |
-| 🎯 **Target Nutrient Matching** | Vector Space Euclidean Distance | Recommends dishes matching custom nutritional targets (e.g. 25g Protein, <300 kcal, low sodium). |
-| 🧪 **Nutri-Grade Classification AI** | Random Forest Classifier (100 Trees) | Automatically categorizes foods into **Grade A (Healthy)**, **Grade B (Moderate)**, and **Grade C (Limit)** with 98.0% accuracy. |
-| ⚡ **Atwater Energy Consistency Engine** | Caloric Density Balancing | Validates nutrient inputs ($\text{Fat}\times 9 + \text{Prot}\times 4 + \text{Carb}\times 4$) to avoid out-of-distribution hallucinations. |
-| 📊 **Nutrient Rich Foods (NRF 5.3) Index** | Science-Based %DV Scoring | Evaluates 5 positive nutrients against 3 negative/qualifying nutrients to give an objective Health Score. |
-| 🗺️ **2D PCA & Cluster Segmentation** | K-Means ($K=5$) + PCA Projection | Unsupervised clustering into 5 culinary profiles with 2D coordinate projections for spatial visualization. |
-| 🌐 **NutriPulse Intelligence Web UI** | Vanilla CSS + HTML5 + Chart.js | HealthTech Enterprise aesthetic, single-bar navigation, zero scrollbars, Bento Grid layout, 1,014 Dish Catalog Popup Modal, dark/light theme, bilingual (TH/EN), live radar charts, and interactive PCA scatter. |
+| Similar dishes | Finds the dishes closest to one you choose and shows the difference in each nutrient | K-nearest neighbours on 11 standardised nutrients |
+| Nutrient targets | Finds the dishes closest to the values you set | The same distance, measured from your targets |
+| Grade check | Estimates a grade from the nutrients you enter | Random forest |
+| All dishes | Searches, filters and sorts the full catalogue | |
+| About | Shows a map of all dishes, five nutrient groups and the model evaluation | K-means and PCA |
 
----
+The web interface works on phones and desktops and has light and dark themes.
 
-## 🏗️ System Architecture
+<details>
+<summary>More screenshots</summary>
 
-```mermaid
-graph TD
-    subgraph DataPrep ["Data Acquisition & Preprocessing Layer"]
-        A1["Raw Nutrition Dataset<br/>(data/raw/Indian_Food_Nutrition_Raw.csv)"] --> A2["Data Ingestion & Cleaning<br/>(src/preprocessing/data_processor.py)"]
-        A2 --> A3["Median Imputation<br/>(Vitamin C & Folate)"]
-        A3 --> A4["Feature Engineering<br/>(NRF 5.3 Index, Binary Tags, Nutri-Grades)"]
-        A4 --> A5["StandardScaler Transformation<br/>(11-Dimensional Macro & Micro Vector Space)"]
-        A6["Curated Embedded Fallback<br/>(src/default_data.py)"] -.->|Self-Healing Fallback| A5
-    end
+Nutrient targets:
 
-    subgraph CoreEngine ["Core ML & Nutrition Intelligence Engine (src/engine.py)"]
-        A5 --> B1["Unified NutritionAIEngine<br/>(Singleton & In-Memory Cache)"]
-        B1 --> B2["KNN Recommender Subsystem<br/>(Dish-to-Dish & Target-to-Dish)"]
-        B1 --> B3["K-Means Clusterer<br/>(K=5 Culinary Profiles)"]
-        B1 --> B4["2D PCA Dimensionality Reduction<br/>(Recipe Vectors & Centroids)"]
-        B1 --> B5["Random Forest Nutri-Grade AI<br/>(Classification + Atwater Consistency Check)"]
-        B1 --> B6["Model Evaluation & Insights<br/>(Confusion Matrix & Feature Importances)"]
-    end
+![Nutrient targets with presets and sliders, and the closest dishes](assets/screenshots/targets.jpg)
 
-    subgraph ServiceLayer ["Service Delivery & Interface Layer"]
-        B1 --> C1["Production REST API Server<br/>(server.py / src/web/server.py)"]
-        B1 --> C2["Interactive Streamlit Dashboard<br/>(app_streamlit.py)"]
-        B1 --> C3["Python SDK Facade<br/>(engine.py)"]
-        C1 --> D1["NutriPulse Intelligence Web UI<br/>(web/index.html + app.js + style.css)"]
-    end
-```
+Food map:
 
----
+![Map of all dishes with one nutrient group highlighted](assets/screenshots/about.jpg)
 
-## 📐 Mathematical & Algorithmic Formulation
+</details>
 
-### 1. Nutrient Rich Foods Index (NRF 5.3)
-$$\text{NRF 5.3} = \sum_{i=1}^5 \left( \frac{\text{Nutrient}_i^+}{\text{DV}_i^+} \times 100 \right) - \sum_{j=1}^3 \left( \frac{\text{Nutrient}_j^-}{\text{DV}_j^-} \times 100 \right)$$
-- **Encouraged Nutrients ($+$)**: Protein ($50\text{g}$), Fibre ($28\text{g}$), Vitamin C ($90\text{mg}$), Calcium ($1300\text{mg}$), Iron ($18\text{mg}$).
-- **Limiting Nutrients ($-$)**: Free Sugar ($50\text{g}$), Total Fats ($78\text{g}$), Sodium ($2300\text{mg}$).
+## Quick start
 
-### 2. Standardized Euclidean Distance & Match Percentage
-$$\text{Match Percentage} = \frac{100}{1 + d(\vec{z}_{\text{target}}, \vec{z}_{\text{candidate}})}, \quad \text{where } d(\vec{z}_q, \vec{z}_d) = \sqrt{\sum_{k=1}^{11} (z_{qk} - z_{dk})^2}$$
+You need Python 3.10 or later.
 
-### 3. Atwater Caloric Consistency Balancing
-$$\text{Estimated Calories} = (\text{Fat} \times 9) + (\text{Protein} \times 4) + (\text{Carbohydrates} \times 4)$$
-
----
-
-## 📂 Project Structure
-
-```
-AI-Powered-Nutritional-Recommender-System-main/
-├── .agents/
-│   ├── rules/
-│   │   └── style.md                     # Agent response & development rules
-│   └── skills/
-│       └── nutrition_ai/
-│           └── SKILL.md                 # Antigravity skill specification
-├── docs/
-│   ├── ARCHITECTURE.md                  # Comprehensive engineering & mathematical design
-│   ├── INDEX.md                         # Documentation index & quick guide
-│   ├── ROADMAP.md                       # Engineering roadmap & milestones
-│   ├── SPECIFICATION.md                 # REST API specification & JSON contracts
-│   └── STYLE_GUIDE.md                   # HealthTech Enterprise UI/UX design tokens
-├── data/
-│   ├── raw/
-│   │   └── Indian_Food_Nutrition_Raw.csv
-│   └── processed/
-│       └── Indian_Food_Nutrition_Processed.csv
-├── src/
-│   ├── __init__.py                      # Package root
-│   ├── default_data.py                  # Self-healing embedded fallback dataset
-│   ├── engine.py                        # Unified NutritionAIEngine singleton
-│   ├── preprocessing/
-│   │   ├── __init__.py
-│   │   └── data_processor.py            # Median imputation, NRF 5.3 scoring, scaling
-│   ├── modeling/
-│   │   ├── __init__.py
-│   │   ├── recommender.py               # KNN dish-to-dish & target-to-dish engine
-│   │   ├── clusterer.py                 # K-Means clustering & 2D PCA mapping
-│   │   ├── classifier.py                # Random Forest Nutri-Grade AI classifier
-│   │   └── evaluator.py                 # Model evaluation metrics & confusion matrix
-│   └── web/
-│       ├── __init__.py
-│       └── server.py                    # Production REST HTTP server & static handler
-├── web/
-│   ├── index.html                       # Single-Bar Nav, Bento Grid, 1,014 Dish Catalog Modal, bilingual TH/EN
-│   ├── style.css                        # HealthTech Enterprise design system, zero scrollbars, dark/light theme
-│   └── app.js                           # Frontend controller, Chart.js radar/bar charts, live PCA map, modal filter
-├── app_streamlit.py                     # Streamlit interactive dashboard alternative
-├── engine.py                            # Top-level entrypoint facade
-├── server.py                            # Top-level server CLI runner
-├── requirements.txt                     # Pinned project dependencies
-├── .gitignore                           # Production gitignore
-├── README.md                            # Project overview & documentation
-├── Indian_Food_Nutrition_Processed.csv  # Root dataset (preserved for notebook compatibility)
-├── data.ipynb                           # Original exploratory data analysis notebook
-└── model1.ipynb                         # Original machine learning notebook
-```
-
----
-
-## 🚀 Quick Start Guide
-
-### 1. Prerequisites & Installation
 ```bash
-# Clone the repository
-git clone https://github.com/your-username/AI-Powered-Nutritional-Recommender-System.git
+git clone https://github.com/dechatorn-L/AI-Powered-Nutritional-Recommender-System.git
 cd AI-Powered-Nutritional-Recommender-System
-
-# Install dependencies
 pip install -r requirements.txt
+python server.py --host 127.0.0.1 --port 8000
 ```
 
-### 2. Launch the Web Application
-```bash
-python server.py --port 8000
-```
-Open **`http://localhost:8000`** in your browser to experience the full interactive interface.
+Open <http://localhost:8000>. The models are trained in memory on the first request, so there are no model files to download.
 
-### 3. Launch the Streamlit Dashboard
-```bash
-streamlit run app_streamlit.py
-```
+> [!NOTE]
+> Without `--host 127.0.0.1`, the server listens on every network interface. It has no authentication and allows requests from any origin, so use it for local work and demonstrations, not on the public internet.
 
-### 4. Run CLI Quick Test
-```bash
-python engine.py
-```
+| Command | Purpose |
+|---|---|
+| `python server.py` | Web interface and REST API |
+| `streamlit run app_streamlit.py` | Streamlit dashboard |
+| `python engine.py` | Quick check in the terminal: loads the data and prints dishes similar to Butter Chicken |
 
----
+## How it works
 
-## 🐍 Python SDK Usage
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/architecture-dark.svg">
+  <img src="assets/diagrams/architecture-light.svg" alt="Dish data is cleaned, scored and graded, then used by NutritionAIEngine for similar dishes, groups and grade estimates. The Streamlit dashboard and the REST API use the engine, and the web interface uses the API.">
+</picture>
+
+### Similarity
+
+Each dish is a vector of 11 nutrients: energy, carbohydrates, protein, fat, free sugar, fibre, sodium, calcium, iron, vitamin C and folate. Each nutrient is standardised so that its unit does not affect its weight. Similarity comes from the Euclidean distance $d$ between two dishes:
+
+$$\text{match} = \frac{100}{1 + d}$$
+
+A match of 100% means identical values. The percentage ranks dishes; it is not a probability. For nutrient targets, any nutrient you leave out is set to the dataset average.
+
+Sodium above 1,000 mg counts as 1,000 mg when dishes are compared or grouped. [Data](#data) explains why. Displayed values, grades and health scores use the original numbers.
+
+### Grades
+
+| Grade | Rule |
+|---|---|
+| A (Healthy) | Sugar below 5 g, fat below 5 g **and** sodium below 200 mg |
+| B (Moderate) | Everything between A and C |
+| C (Limit) | Sugar above 15 g, fat above 20 g **or** sodium above 600 mg |
+
+These limits were chosen for this project. They are not the Singapore Nutri-Grade or the European Nutri-Score, which use different nutrients and thresholds.
+
+Dishes in the catalogue are graded directly by this rule. The grade check uses a random forest trained on those grades. If you leave out protein, carbohydrates or fibre, it uses the dataset average; if you leave out energy, it estimates it with the Atwater factors:
+
+$$\text{energy (kcal)} = 9 \times \text{fat} + 4 \times \text{protein} + 4 \times \text{carbohydrates}$$
+
+### Health score
+
+The health score follows the Nutrient Rich Foods approach (NRF): the percentages of the daily value for five nutrients to encourage, minus those for three nutrients to limit.
+
+$$\text{score} = \sum_{i=1}^{5} \frac{100 \, n_i}{DV_i} - \sum_{j=1}^{3} \frac{100 \, l_j}{DV_j}$$
+
+| Encourage | Daily value | Limit | Daily value |
+|---|---|---|---|
+| Protein | 50 g | Free sugar | 50 g |
+| Fibre | 28 g | Fat | 78 g |
+| Vitamin C | 90 mg | Sodium | 2,300 mg |
+| Calcium | 1,300 mg | | |
+| Iron | 18 mg | | |
+
+This is an adaptation. The published NRF index limits saturated fat rather than total fat, caps each encouraged nutrient at 100% of its daily value, and is calculated per 100 kcal or per serving.
+
+### Groups
+
+K-means divides the dishes into five groups, which are named from their average nutrients. PCA places the dishes on a two-dimensional map.
+
+| Group | Dishes | Average energy |
+|---|---:|---:|
+| Light dishes | 480 | 118 kcal |
+| Savoury and salty | 206 | 185 kcal |
+| Sweets | 192 | 314 kcal |
+| High fat | 127 | 629 kcal |
+| Spices and pickles | 9 | 272 kcal |
+
+## Data
+
+`data/processed/Indian_Food_Nutrition_Processed.csv` holds 1,014 dishes with a name and 11 nutrient values each. The file is required to run the project. The copy in the project root is there for the notebooks.
+
+- **Missing values:** vitamin C and folate are missing for 82 dishes and are filled with the median.
+- **Implausible sodium:** 44 dishes list more than 2,300 mg. Many are soups with 4,000 mg or more, while similar soups have 20 to 400 mg. The correct values cannot be recovered from the file, so they are left unchanged and the interface marks them as possibly wrong.
+- **Not recorded:** the file does not name its original source or say whether values are per 100 g or per serving.
+
+Of the 1,014 dishes, 129 are graded A, 459 B and 426 C.
+
+## Evaluation
+
+The grade model is tested on a stratified 20% hold-out set of 203 dishes.
+
+| Grade | Precision | Recall | F1 | Dishes |
+|---|---:|---:|---:|---:|
+| A | 1.000 | 0.923 | 0.960 | 26 |
+| B | 0.958 | 1.000 | 0.979 | 92 |
+| C | 1.000 | 0.977 | 0.988 | 85 |
+| **Overall** | | | **0.976** (macro) | **accuracy 98.0%** |
+
+The model learns grades that were created by the fixed rule above, and it sees the same nutrients the rule uses. The accuracy therefore shows how well the model reproduces the rule, not how well it judges whether food is healthy. There is no labelled data for judging the quality of the similar-dish results.
+
+## Limitations
+
+- This is a data science project, not medical or dietary advice.
+- Dishes are compared by nutrients only. Ingredients, allergens, portion size, taste and cooking method play no part.
+- Some source values are wrong, sodium in particular. A dish with an incorrect sodium value also has an incorrect grade and health score.
+- No dish has more than 22 g of protein, so higher protein targets cannot be matched.
+- Dish names are in English, some with a Hindi transliteration. Thai names are not available.
+
+## Python usage
+
+Run this from the project root:
 
 ```python
 from src.engine import get_engine
 
-# Initialize unified Nutrition AI engine
 engine = get_engine()
 
-# 1. Dish-to-Dish Recommendation
-recs = engine.recommend_dish("Butter Chicken", top_k=5)
-print(f"Target: {recs['target_dish']['name']} (Health Score: {recs['target_dish']['health_score']})")
-for r in recs['recommendations']:
-    print(f"- {r['name']} | Match: {r['match_pct']}% | Grade: {r['grade']}")
+# Dishes similar to a dish
+result = engine.recommend_dish("Butter chicken", top_k=3)
+for dish in result["recommendations"]:
+    print(dish["name"], dish["match_pct"], dish["grade"])
 
-# 2. Target Nutrient Search
-target = {'Calories': 200, 'Protein': 25, 'Carbohydrates': 10, 'Fats': 5}
-matches = engine.recommend_target(target, top_k=3)
-for m in matches['recommendations']:
-    print(f"- {m['name']} | Match: {m['match_pct']}%")
+# Dishes close to nutrient targets
+result = engine.recommend_target({"Calories": 150, "Protein": 15, "Sodium": 200}, top_k=3)
+for dish in result["recommendations"]:
+    print(dish["name"], dish["match_pct"])
 
-# 3. Nutri-Grade AI Prediction
-pred = engine.predict_grade(sugar=2.5, fat=4.0, sodium=150.0)
-print(f"Predicted Grade: {pred['grade']} (Confidence: {pred['confidence']:.1%})")
+# Grade estimate
+result = engine.predict_grade(sugar=2.5, fat=4.0, sodium=150.0)
+print(result["grade"], result["confidence"])
 ```
 
----
+`recommend_dish` ignores upper and lower case. If no name matches exactly, it uses the first name that contains the text. If nothing matches, it returns `"success": False` with an `error` message.
 
-## 📡 REST API Reference
+## REST API
 
-| Method | Endpoint | Description |
+The base URL is `http://localhost:8000`. Responses are JSON.
+
+| Method | Endpoint | Returns |
 |---|---|---|
-| `GET` | `/api/status` | System health, uptime, dataset count, and model accuracy |
-| `GET` | `/api/dishes` | List indexed dishes with pagination and filter params (`q`, `category`, `grade`) |
-| `GET` | `/api/recommend/dish` | Dish-to-dish recommendations (`?name=Butter+Chicken&k=5`) |
-| `POST` | `/api/recommend/target` | Target nutrient profile vector matching |
-| `POST` | `/api/grade/predict` | Real-time Nutri-Grade AI classification with confidence score |
-| `GET` | `/api/clusters` | 2D PCA coordinates, cluster statistics, and centroids |
-| `GET` | `/api/evaluation` | Confusion matrix, classification report, and feature importances |
-| `GET` | `/api/distribution` | Statistical distributions (min, max, median, std) for all 11 nutrients |
+| `GET` | `/api/status` | Dish count, model accuracy, uptime and data file |
+| `GET` | `/api/dishes` | Catalogue with search, filters and paging |
+| `GET` | `/api/recommend/dish` | Dishes similar to a dish |
+| `POST` | `/api/recommend/target` | Dishes close to nutrient targets |
+| `POST` | `/api/grade/predict` | Grade estimate with class probabilities |
+| `GET` | `/api/clusters` | Groups and map coordinates |
+| `GET` | `/api/evaluation` | Accuracy, confusion matrix and feature importance |
+| `GET` | `/api/distribution` | Summary statistics for each nutrient and grade counts |
 
----
+### Parameters
 
----
+| Endpoint | Parameter | Default | Description |
+|---|---|---|---|
+| `/api/dishes` | `q` | | Text contained in the dish name |
+| | `category` | | Exact group name as returned by `/api/clusters` |
+| | `grade` | | `A`, `B` or `C` |
+| | `limit`, `offset` | `50`, `0` | Paging, whole numbers |
+| `/api/recommend/dish` | `name` | required | Dish name, matched as in Python |
+| | `k` | `5` | Number of results |
+| `/api/recommend/target` | `Calories`, `Protein`, `Carbohydrates`, `Fats`, `Free Sugar`, `Fibre`, `Sodium`, `Calcium`, `Iron`, `Vitamin C`, `Folate` | dataset average | Targets in kcal, g, mg or µg, as in the data |
+| | `k` | `5` | Number of results |
+| `/api/grade/predict` | `sugar`, `fat`, `sodium` | `0` | Amounts in g, g and mg |
+| | `protein`, `carb`, `fiber`, `calories` | estimated | Optional |
 
-## 📚 Scientific References & Literature Citations
+### Examples
 
-This platform is grounded in peer-reviewed nutritional science, international nutrient profiling models, and empirical machine learning research:
+```bash
+curl "http://localhost:8000/api/recommend/dish?name=Butter+chicken&k=3"
+```
 
-1. **Nutrient Rich Foods (NRF) Index Formulation**:
-   * **Drewnowski, A. (2010)**. *The Nutrient Rich Foods Index helps to identify healthy, affordable foods*. **The American Journal of Clinical Nutrition**, 91(4), 1095S–1101S. [https://doi.org/10.3945/ajcn.2010.28450D](https://doi.org/10.3945/ajcn.2010.28450D) · [PubMed: 20200262](https://pubmed.ncbi.nlm.nih.gov/20200262/)
-   * **Fulgoni, V. L., Keast, D. R., & Drewnowski, A. (2009)**. *Development and validation of the nutrient-rich foods index: a tool to measure nutritional quality of foods*. **The Journal of Nutrition**, 139(8), 1549–1554. [https://doi.org/10.3945/jn.108.101360](https://doi.org/10.3945/jn.108.101360) · [PubMed: 19549759](https://pubmed.ncbi.nlm.nih.gov/19549759/)
-   * **Drewnowski, A. (2008)**. *Nutrient profiling of foods: creating the Nutrient-Rich Foods index*. **Nutrition Reviews**, 66(1), 23–39. [https://doi.org/10.1111/j.1753-4887.2007.00003.x](https://doi.org/10.1111/j.1753-4887.2007.00003.x) · [PubMed: 18254866](https://pubmed.ncbi.nlm.nih.gov/18254866/)
+```bash
+curl -X POST http://localhost:8000/api/grade/predict \
+  -H "Content-Type: application/json" \
+  -d '{"sugar": 2.5, "fat": 4, "sodium": 150}'
+```
 
-2. **Atwater Caloric Density & Specific Energy Factors**:
-   * **Atwater, W. O., & Bryant, A. P. (1900)**. *The Chemical Composition of American Food Materials*. **U.S. Department of Agriculture**, Office of Experiment Stations, Bulletin No. 28.
-   * **FAO (2003)**. *Food Energy - Methods of Analysis and Conversion Factors*. **Food and Agriculture Organization of the United Nations**, Food and Nutrition Paper 77, Rome.
+```json
+{
+  "success": true,
+  "grade": "A (Healthy)",
+  "confidence": 0.83,
+  "estimated_calories": 128.4,
+  "atwater_used": true,
+  "probabilities": { "A (Healthy)": 0.83, "B (Moderate)": 0.17, "C (Limit)": 0.0 },
+  "inputs": {
+    "sugar_g": 2.5, "fat_g": 4.0, "sodium_mg": 150.0,
+    "protein_g": 4.8, "carb_g": 18.4, "fiber_g": 2.0, "calories_kcal": 128.4
+  },
+  "warnings": []
+}
+```
 
-3. **Nutri-Grade & Front-of-Pack Nutrient Profiling**:
-   * **Ministry of Health (MOH) & Health Promotion Board (HPB) Singapore (2021)**. *Nutri-Grade Nutrient Profiling Standards and Grading Guidelines*.
-   * **Julia, C., & Hercberg, S. (2017)**. *Development of a new front-of-pack nutrition label: the Nutri-Score nutrient profiling system*. **Public Health Panorama**, 3(4), 712–725.
+A missing `name` returns status 400. A dish that is not found returns status 200 with `"success": false`, so check `success` as well as the status code.
 
-4. **Machine Learning & Metric Space Foundations**:
-   * **Breiman, L. (2001)**. *Random Forests*. **Machine Learning**, 45(1), 5–32. [https://doi.org/10.1023/A:1010933404324](https://doi.org/10.1023/A:1010933404324)
-   * **Cover, T., & Hart, P. (1967)**. *Nearest neighbor pattern classification*. **IEEE Transactions on Information Theory**, 13(1), 21–27.
+## Project structure
 
----
+```
+├── server.py                  Starts the web interface and REST API
+├── app_streamlit.py           Streamlit dashboard
+├── engine.py                  Quick check in the terminal
+├── requirements.txt           Python packages (minimum versions)
+├── src/
+│   ├── engine.py              NutritionAIEngine: loads data, trains and serves the models
+│   ├── default_data.py        Small set of sample dishes
+│   ├── preprocessing/
+│   │   └── data_processor.py  Missing values, health score, grade rule, sodium cap
+│   ├── modeling/
+│   │   ├── recommender.py     Similar dishes and nutrient targets
+│   │   ├── clusterer.py       Groups and map coordinates
+│   │   ├── classifier.py      Grade model
+│   │   └── evaluator.py       Metrics and statistics
+│   └── web/
+│       └── server.py          HTTP server and API routes
+├── web/                       Web interface: HTML, CSS and JavaScript, no build step
+├── data/                      Raw and processed dish data
+├── data.ipynb                 Exploratory analysis
+├── model1.ipynb               First model experiments
+├── assets/                    Diagram and screenshots used in this file
+├── PRODUCT.md                 Who the product is for and what it must do
+└── DESIGN.md                  How the web interface looks and why
+```
 
-## 👤 Author & Credits
+## References
 
-**Dechatorn Laikhain**
-* **Role:** Data Scientist / Machine Learning Engineer
-* **LinkedIn:** [linkedin.com/in/dechatorn-laikhain-0b89953a2](https://www.linkedin.com/in/dechatorn-laikhain-0b89953a2)
+**Nutrient profiling**
 
----
-*Built with clean production architecture, mathematical rigor, and modern web aesthetics.*
+- Drewnowski, A. (2010). The Nutrient Rich Foods Index helps to identify healthy, affordable foods. *The American Journal of Clinical Nutrition*, 91(4), 1095S–1101S. [doi:10.3945/ajcn.2010.28450D](https://doi.org/10.3945/ajcn.2010.28450D) ([PubMed](https://pubmed.ncbi.nlm.nih.gov/20181811/))
+- Fulgoni, V. L., Keast, D. R., & Drewnowski, A. (2009). Development and validation of the nutrient-rich foods index: a tool to measure nutritional quality of foods. *The Journal of Nutrition*, 139(8), 1549–1554. [doi:10.3945/jn.108.101360](https://doi.org/10.3945/jn.108.101360) ([PubMed](https://pubmed.ncbi.nlm.nih.gov/19549759/))
+- Drewnowski, A., & Fulgoni, V. (2008). Nutrient profiling of foods: creating a nutrient-rich food index. *Nutrition Reviews*, 66(1), 23–39. [doi:10.1111/j.1753-4887.2007.00003.x](https://doi.org/10.1111/j.1753-4887.2007.00003.x) ([PubMed](https://pubmed.ncbi.nlm.nih.gov/18254882/))
+
+**Front-of-pack grades, for comparison**
+
+- Health Promotion Board, Singapore. [Measures for Nutri-Grade](https://hpb.gov.sg/healthy-living/food-beverage/nutri-grade).
+- Julia, C., & Hercberg, S. (2017). Development of a new front-of-pack nutrition label in France: the five-colour Nutri-Score. *Public Health Panorama*, 3(4).
+
+**Energy factors**
+
+- Atwater, W. O., & Bryant, A. P. (1906). [*The Chemical Composition of American Food Materials*](https://ars.usda.gov/ARSUserFiles/80400530/pdf/hist/oes_1906_bul_28re.pdf) (rev. ed.). U.S. Department of Agriculture, Office of Experiment Stations, Bulletin 28.
+- FAO (2003). *Food energy: methods of analysis and conversion factors*. FAO Food and Nutrition Paper 77.
+
+**Machine learning**
+
+- Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32. [doi:10.1023/A:1010933404324](https://doi.org/10.1023/A:1010933404324)
+- Cover, T., & Hart, P. (1967). Nearest neighbor pattern classification. *IEEE Transactions on Information Theory*, 13(1), 21–27. [doi:10.1109/TIT.1967.1053964](https://doi.org/10.1109/TIT.1967.1053964)
+
+## License and author
+
+The code is released under the [MIT License](LICENSE).
+
+Dechatorn Laikhain, data scientist and machine learning engineer. [LinkedIn](https://www.linkedin.com/in/dechatorn-laikhain-0b89953a2)
